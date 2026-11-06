@@ -28,7 +28,8 @@ FetchContent_MakeAvailable(SFML)
 add_executable(Forward_Abstraction_SFML 
     src/main.cpp
     src/WorldGridRender.cpp
- "include/WorldGridBase.h" "include/Utility.h")
+    src/NavigationManager.cpp
+)
 
 target_include_directories(Forward_Abstraction_SFML PRIVATE include)
 target_link_libraries(Forward_Abstraction_SFML PRIVATE glm::glm)
