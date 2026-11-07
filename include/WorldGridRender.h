@@ -10,5 +10,7 @@ public:
 
 protected:
 
+	virtual void createGrid(const glm::uvec2& _gridSize) override;
+
 	void initGrid();
 };

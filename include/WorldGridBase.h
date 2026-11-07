@@ -4,19 +4,25 @@
 class WorldGridBase {
 public:
 
-	static const glm::uvec2* getGridSize() { return gridInitalised ? &gridSize : nullptr; };
-	static const glm::vec2* getCellSize() { return gridInitalised ? &cellSize : nullptr; };
-	static const glm::vec2* getStartPos() { return gridInitalised ? &startPos : nullptr; };
+	static const glm::uvec2* getGridSize() { return gridInitalised ? &gridSize : nullptr; }
+	static const glm::vec2* getCellSize() { return gridInitalised ? &cellSize : nullptr; }
+	static const glm::vec2* getStartPos() { return gridInitalised ? &startPos : nullptr; }
 	static bool isGridInitialised() { return gridInitalised; }
 
-	static glm::uvec2 getGridLocationFromWorld(float _xPos, float _yPos) {
-		if (!gridInitalised) return glm::ivec2(0, 0);
+	inline static bool isLocationWithinGrid(const glm::vec2& _worldPos) {
+		if (!gridInitalised || (_worldPos.x < startPos.x) || (_worldPos.y < startPos.y)) return false;
+		glm::uvec2 gridPos = getGridLocationFromWorld(_worldPos);
+		return ((gridPos.x < gridSize.x) && (gridPos.y < gridSize.y));
+	}
+
+	inline static glm::uvec2 getGridLocationFromWorld(float _xPos, float _yPos) {
+		if (!gridInitalised) return glm::uvec2(0, 0);
 		return glm::uvec2(
 			static_cast<unsigned int>((_xPos - startPos.x) / cellSize.x),
 			static_cast<unsigned int>((_yPos - startPos.y) / cellSize.y)
 		);
 	}
-	static glm::uvec2 getGridLocationFromWorld(const glm::vec2& _worldPos) {
+	inline static glm::uvec2 getGridLocationFromWorld(const glm::vec2& _worldPos) {
 		if (!gridInitalised) return glm::ivec2(0, 0);
 		glm::vec2 posStart = _worldPos - startPos;
 		return glm::ivec2(
@@ -24,14 +30,14 @@ public:
 			static_cast<unsigned int>(posStart.y / cellSize.y)
 		);
 	}
-	static glm::vec2 getCenteWorldLocationFromGrid(size_t _x, size_t _y) {
+	inline static glm::vec2 getCenteWorldLocationFromGrid(size_t _x, size_t _y) {
 		if (!gridInitalised) return glm::vec2(0.f, 0.f);
 		return glm::vec2(
 			startPos.x + (cellSize.x * _x) + (cellSize.x / 2.f),
 			startPos.y + (cellSize.y * _y) + (cellSize.y / 2.f)
 		);
 	}
-	static glm::vec2 getCentreWorldLocationFromGrid(const glm::uvec2& _gridPos) {
+	inline static glm::vec2 getCentreWorldLocationFromGrid(const glm::uvec2& _gridPos) {
 		if (!gridInitalised) return glm::vec2(0.f, 0.f);
 		return glm::vec2(
 			startPos.x + (cellSize.x * _gridPos.x) + (cellSize.x / 2.f),
@@ -39,14 +45,14 @@ public:
 		);
 	}
 
-	static glm::vec2 getWorldLocationFromGrid(size_t _x, size_t _y) {
+	inline static glm::vec2 getWorldLocationFromGrid(size_t _x, size_t _y) {
 		if (!gridInitalised) return glm::vec2(0.f, 0.f);
 		return glm::vec2(
 			startPos.x + (cellSize.x * _x),
 			startPos.y + (cellSize.y * _y)
 		);
 	}
-	static glm::vec2 getWorldLocationFromGrid(const glm::uvec2& _gridPos) {
+	inline static glm::vec2 getWorldLocationFromGrid(const glm::uvec2& _gridPos) {
 		if (!gridInitalised) return glm::vec2(0.f, 0.f);
 		return glm::vec2(
 			startPos.x + (cellSize.x * _gridPos.x),

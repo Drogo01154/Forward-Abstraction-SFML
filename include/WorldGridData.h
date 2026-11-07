@@ -43,32 +43,32 @@ public:
 	}
 
 	CellType* getCell(const glm::uvec2& _gridPos) {
-		return ((_gridPos.x < gridSize.x) && (_gridPos.y < gridSize.y)) ? &grid[_x][_y] : nullptr;
+		return ((_gridPos.x < gridSize.x) && (_gridPos.y < gridSize.y)) ? &grid[_gridPos.x][_gridPos.y] : nullptr;
 	}
 
-	CellType* getCellAtWorld(float _XPos, float _yPos) {
-		glm::ivec2 gridPos = {
-		static_cast<int>((_xPos - startPos.x) / cellSize.x),
-		static_cast<int>((_yPos - startPos.y) / cellSize.y)
-		}
+	CellType* getCellAtWorld(float _xPos, float _yPos) {
+		glm::uvec2 gridPos = {
+		static_cast<size_t>((_xPos - startPos.x) / cellSize.x),
+		static_cast<size_t>((_yPos - startPos.y) / cellSize.y)
+		};
 		return getCell(gridPos);
 	}
 
 	CellType* getCellAtWorld(const glm::vec2& _worldPos) {
 		glm::vec2 posStart = _worldPos - startPos;
 		glm::ivec2 gridPos = {
-			static_cast<int>(posStart.x / cellSize.x),
-			static_cast<int>(posStart.y / cellSize.y)
-		}
+			static_cast<size_t>(posStart.x / cellSize.x),
+			static_cast<size_t>(posStart.y / cellSize.y)
+		};
 		return getCell(gridPos);
 	}
 
-	void runFunction(const std::function<void(CellType*, const glm::uvec2&)>& _function) {
+	void runFunction(const std::function<void(CellType&, const glm::uvec2&)>& _function) {
 		size_t x = 0;
 		for (auto& xIt : grid) {
 			size_t y = 0;
 			for (auto& yIt : xIt) {
-				_function(&yIt, glm::uvec2(x, y));
+				_function(yIt, glm::uvec2(x, y));
 				++y;
 			}
 			++x;
@@ -76,7 +76,8 @@ public:
 	}
 protected:
 
-	void createGrid(const glm::uvec2& _gridSize) {
+	virtual void createGrid(const glm::uvec2& _gridSize) {
+		if (gridInitalised) return;
 		for (size_t x = 0; x < _gridSize.x; ++x) {
 
 			grid.push_back(std::vector<CellType>());
