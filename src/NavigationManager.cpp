@@ -16,12 +16,17 @@ const size_t* NavigationManager::AddControlPoint(const glm::vec2& _worldPos) {
 
 	if (!isLocationWithinGrid(_worldPos)) return nullptr;
 
+	glm::uvec2 gridPos = WorldGridBase::getGridLocationFromWorld(_worldPos);
+
+	//If cell location blocked return false
+	if ((*getCell(gridPos) == true)) return nullptr;
+
 	std::shared_ptr<ControlPointData> PointData = std::make_shared<ControlPointData>();
 
 	PointData->captureTimer = captureDelay;
 	PointData->location = _worldPos;
 
-	PointData->gridPos = WorldGridBase::getGridLocationFromWorld(_worldPos);
+	PointData->gridPos = gridPos;
 
 	PointData->ID = controlPointData.size();
 
@@ -81,7 +86,7 @@ void NavigationManager::generateField(WorldGridData<glm::vec2>& _flowField, cons
 			glm::uvec2 neighbourPos = { neighbourX, neighbourY };
 			size_t neighbourIndex = getFieldIndex(neighbourPos);
 			const size_t& neighbourCost = costs[neighbourIndex];
-			if (neighbourCost == SIZE_MAX) {
+			if ((neighbourCost == SIZE_MAX) && (*getCell(neighbourPos) == false)) {
 				costQueue.emplace(neighbourPos);
 				costs[neighbourIndex] = activeCost + 1;
 			}
@@ -118,7 +123,12 @@ void NavigationManager::generateField(WorldGridData<glm::vec2>& _flowField, cons
 const glm::vec2* NavigationManager::getDirectionToControlPoint(size_t _pointID, const glm::vec2& _worldPos) {
 	if (!isLocationWithinGrid(_worldPos) || _pointID >= controlPointData.size()) return nullptr;
 
+	glm::uvec2 gridPos = WorldGridBase::getGridLocationFromWorld(_worldPos);
+
+	//If cell location blocked return false
+	if ((*getCell(gridPos) == true)) return nullptr;
+
 	std::shared_ptr<ControlPointData> Data = controlPointData[_pointID];
 
-	return Data->FlowField.getCellAtWorld(_worldPos);
+	return Data->FlowField.getCell(gridPos);
 }
