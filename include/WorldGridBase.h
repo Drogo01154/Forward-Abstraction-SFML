@@ -1,8 +1,64 @@
 #pragma once
 #include <glm/glm.hpp>
+#include <vector>
+#include <memory>
 
 class WorldGridBase {
 public:
+	WorldGridBase() {
+		if (!gridInitalised) return;
+		initGrid();
+	}
+	WorldGridBase(float _startX, float _startY, uint32_t _gridWidth, uint32_t _gridLength, float _worldWidth, float _worldLength) {
+		if (!gridInitalised) {
+			startPos = glm::vec2(_startX, _startY);
+			gridSize = glm::uvec2(_gridWidth, _gridLength);
+			cellSize = glm::vec2(_worldWidth / _gridWidth, _worldLength / _gridLength);
+		}
+
+		initGrid();
+		Instances.push_back(std::make_shared<WorldGridBase>(this));
+		instanceID = Instances.size() - 1;
+	}
+	WorldGridBase(const glm::vec2& _startPos, const glm::uvec2& _gridSize, const glm::vec2& _worldSize) {
+		if (!gridInitalised) {
+			startPos = _startPos;
+			gridSize = _gridSize;
+			cellSize = glm::vec2(_worldSize.x / _gridSize.x, _worldSize.y / _gridSize.y);
+		}
+		initGrid();
+		Instances.push_back(std::make_shared<WorldGridBase>(this));
+		instanceID = Instances.size() - 1;
+	}
+
+	~WorldGridBase() {
+		Instances.erase(Instances.begin() + instanceID);
+		for (int i = 0; i < Instances.size(); ++i) {
+			Instances[i]->setID(i);
+		}
+	}
+
+	virtual void changeGrid(const glm::vec2& _startPos, const glm::uvec2& _gridSize, const glm::vec2& _worldSize) {
+		for (int i = 0; i < Instances.size(); ++i) { Instances[i]->deleteGrid(); }
+
+		startPos = _startPos;
+		gridSize = _gridSize;
+		cellSize = glm::vec2(_worldSize.x / _gridSize.x, _worldSize.y / _gridSize.y);
+
+		for (int i = 0; i < Instances.size(); ++i) { Instances[i]->initGrid(); }
+	}
+
+	virtual void changeGrid(float _startX, float _startY, uint32_t _gridWidth, uint32_t _gridLength, float _worldWidth, float _worldLength) {
+		
+		for (int i = 0; i < Instances.size(); ++i) { Instances[i]->deleteGrid(); }
+
+		startPos = glm::vec2(_startX, _startY);
+		gridSize = glm::uvec2(_gridWidth, _gridLength);
+		cellSize = glm::vec2(_worldWidth / _gridWidth, _worldLength / _gridLength);
+
+		for (int i = 0; i < Instances.size(); ++i) { Instances[i]->initGrid(); }
+		
+	}
 
 	static const glm::uvec2* getGridSize() { return gridInitalised ? &gridSize : nullptr; }
 	static const glm::vec2* getCellSize() { return gridInitalised ? &cellSize : nullptr; }
@@ -30,7 +86,7 @@ public:
 			static_cast<unsigned int>(posStart.y / cellSize.y)
 		);
 	}
-	inline static glm::vec2 getCenteWorldLocationFromGrid(size_t _x, size_t _y) {
+	inline static glm::vec2 getCenteWorldLocationFromGrid(uint32_t _x, uint32_t _y) {
 		if (!gridInitalised) return glm::vec2(0.f, 0.f);
 		return glm::vec2(
 			startPos.x + (cellSize.x * _x) + (cellSize.x / 2.f),
@@ -45,7 +101,7 @@ public:
 		);
 	}
 
-	inline static glm::vec2 getWorldLocationFromGrid(size_t _x, size_t _y) {
+	inline static glm::vec2 getWorldLocationFromGrid(uint32_t _x, uint32_t _y) {
 		if (!gridInitalised) return glm::vec2(0.f, 0.f);
 		return glm::vec2(
 			startPos.x + (cellSize.x * _x),
@@ -60,10 +116,18 @@ public:
 		);
 	}
 
+	inline void setID(uint32_t _ID) {
+		instanceID = _ID;
+	}
+
+	virtual void initGrid() = 0;
+	virtual void deleteGrid() = 0;
+
 protected:
 	inline static glm::vec2 cellSize;
 	inline static glm::vec2 startPos;
 	inline static glm::uvec2 gridSize;
 	inline static bool gridInitalised = false;
-	inline static size_t dataCount = 0;
+	inline static std::vector<std::shared_ptr<WorldGridBase>> Instances;
+	uint32_t instanceID;
 };

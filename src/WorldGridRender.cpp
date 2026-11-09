@@ -1,12 +1,11 @@
 #include "WorldGridRender.h"
 #include "Utility.h"
 
-
-void WorldGridRender::createGrid(const glm::uvec2& _gridSize) {
+void WorldGridRender::initGrid() {
 
 	if (gridInitalised) return;
 
-	WorldGridData::createGrid(_gridSize);
+	WorldGridData<sf::RectangleShape>::initGrid();
 
 	sf::Vector2f cellSize = utils::toSFML(*getCellSize());
 

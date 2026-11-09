@@ -1,18 +1,18 @@
 #include "NavigationManager.h"
 #include <queue>
 
-void NavigationManager::createGrid(const glm::uvec2& _gridSize) {
+void NavigationManager::initGrid() {
 
 	if (gridInitalised) return;
 
-	WorldGridData::createGrid(_gridSize);
+	WorldGridData<uint8_t>::initGrid();
 
 	runFunction([](uint8_t& _isBlocked, const glm::uvec2& _gridPos) {
 		_isBlocked = false;
 		});
 }
 
-const size_t* NavigationManager::AddControlPoint(const glm::vec2& _worldPos) {
+const uint32_t* NavigationManager::AddControlPoint(const glm::vec2& _worldPos) {
 
 	if (!isLocationWithinGrid(_worldPos)) return nullptr;
 
@@ -39,93 +39,132 @@ const size_t* NavigationManager::AddControlPoint(const glm::vec2& _worldPos) {
 
 void NavigationManager::generateField(WorldGridData<glm::vec2>& _flowField, const glm::uvec2& _targetGridPos) {
 
-	std::vector<size_t> costs;
-
 	const glm::uvec2* gridSize = getGridSize();
-
 	if (!gridSize) return;
+	if (*getCell(_targetGridPos)) return; // Target is a wall
 
-	costs.reserve(gridSize->x * gridSize->y);
+	const uint32_t gridWidth = gridSize->x, gridHeight = gridSize->y;
 
-	_flowField.runFunction([&](glm::vec2& _direction, const glm::uvec2& _gridPos) {
-		_direction = { 0.f, 0.f };
-		costs.push_back(SIZE_MAX);
-	});
-
-	auto getFieldIndex = [gridSize](const glm::uvec2& _pos)->size_t {
+	auto getFieldIndex = [gridSize](const glm::uvec2& _pos)->uint32_t {
 		return gridSize->x * _pos.y + _pos.x;
 		};
 
-	auto indexToCell = [gridSize](size_t index)->glm::uvec2 {
-		return glm::uvec2(
-			index % gridSize->x,
-			index / gridSize->x
-		);
-	};
+	std::vector<uint32_t> costs(uint32_t(gridWidth) * gridHeight, UINT32_MAX);
+	_flowField.runFunction([](glm::vec2& _dir, const glm::uvec2&) { _dir = { 0.f, 0.f }; });
 
-	std::queue<glm::uvec2> costQueue;
+	using Entry = std::pair<uint32_t, uint32_t>;        // (cost, index)
 
-	costQueue.push(_targetGridPos);
-	costs[getFieldIndex(_targetGridPos)] = 0;
+	std::priority_queue<Entry, std::vector<Entry>, std::greater<Entry>> open;
 
-	while (!costQueue.empty()) {
-		glm::uvec2 currentPos = costQueue.front();
-		costQueue.pop();
+	uint32_t startIndex = getFieldIndex(_targetGridPos);
+	costs[startIndex] = 0;
+	open.push({ 0, startIndex });
 
-		size_t index = getFieldIndex(currentPos);
+	while (!open.empty()) {
+		auto [cost, index] = open.top();
+		open.pop();
 
-		size_t activeCost = costs[index];
+		if (cost > costs[index]) continue;
 
-		for (int i = 0; i < 8; ++i) {
+		glm::uvec2 pos{ index % gridWidth, index / gridWidth };
 
-			const glm::vec2& dir = directionVecs[i];
-			int neighbourX = currentPos.x + dir.x;
-			int neighbourY = currentPos.y + dir.y;
+		forEachNeighbour(pos, [&](Step _step) {
+			uint32_t neighbourCost = cost + _step.cost;
+			uint32_t neighbourIndex = getFieldIndex(_step.pos);
 
-			if ((neighbourX < 0) || (neighbourY < 0) || (neighbourX >= gridSize->x) || (neighbourY >= gridSize->y)) continue;
-			glm::uvec2 neighbourPos = { neighbourX, neighbourY };
-			size_t neighbourIndex = getFieldIndex(neighbourPos);
-			const size_t& neighbourCost = costs[neighbourIndex];
-			if ((neighbourCost == SIZE_MAX) && (*getCell(neighbourPos) == false)) {
-				costQueue.emplace(neighbourPos);
-				costs[neighbourIndex] = activeCost + 1;
+			if (neighbourCost < costs[neighbourIndex]) {
+				costs[neighbourIndex] = neighbourCost;
+				open.push({ neighbourCost, neighbourIndex });
 			}
-		}
+		});
 	}
-	
+
 	_flowField.runFunction([&](glm::vec2& _direction, const glm::uvec2& _gridPos) {
-		if (_gridPos != _targetGridPos) {
-			size_t cheapest = SIZE_MAX;
-			glm::uvec2 cheapestNeighbour = _gridPos;
+		uint32_t best = costs[getFieldIndex(_gridPos)];
+		if (best == UINT32_MAX) return;
+		glm::ivec2 bestStep{ 0, 0 };
+		forEachNeighbour(_gridPos, [&](Step _step) {
+			uint32_t neighbourIndex = getFieldIndex(_step.pos);
+			uint32_t neighbourCost = costs[neighbourIndex];
+				
 
-			for (int i = 0; i < 8; ++i) {
-				const glm::vec2& dir = directionVecs[i];
-				int neighbourX = _gridPos.x + dir.x;
-				int neighbourY = _gridPos.y + dir.y;
-				if ((neighbourX < 0) || (neighbourY < 0) || (neighbourX >= gridSize->x) || (neighbourY >= gridSize->y)) continue;
-				glm::uvec2 neighbourPos = { neighbourX, neighbourY };
-				size_t neighbourIndex = getFieldIndex(neighbourPos);
-
-				const size_t& neighbourCost = costs[neighbourIndex];
-				if (neighbourCost < cheapest) {
-					cheapest = neighbourCost;
-					cheapestNeighbour = neighbourPos;
-				}
-			}
-			
-			const glm::vec2 step = glm::vec2(glm::ivec2(cheapestNeighbour) - glm::ivec2(_gridPos));
-			if (step != glm::vec2(0.f))
-				_direction = glm::normalize(step);
+			if (neighbourCost < best) { best = neighbourCost; bestStep = glm::ivec2(_step.pos) - glm::ivec2(_gridPos); }
+			});
+		if(bestStep != glm::ivec2(0)) {
+			_direction = glm::normalize(glm::vec2(bestStep));
 		}
 	});
 }
 
-const glm::vec2* NavigationManager::getDirectionToControlPoint(size_t _pointID, const glm::vec2& _worldPos) {
+std::shared_ptr<Path> NavigationManager::findAStarPath(const glm::uvec2& _startPos, const glm::uvec2& _endpos) {
+
+	const glm::uvec2* gridSize = getGridSize();
+	if (!gridSize || *getCell(_startPos)) return nullptr;
+
+	const uint32_t gridWidth = gridSize->x, gridHeight = gridSize->y;
+
+	auto getFieldIndex = [gridSize](const glm::uvec2& _pos)->uint32_t {
+		return gridSize->x * _pos.y + _pos.x;
+		};
+
+	auto heuristic = [](const glm::uvec2 & _a, const glm::uvec2 & _b) -> uint32_t {
+		uint32_t dx = _a.x > _b.x ? _a.x - _b.x : _b.x - _a.x;
+		uint32_t dy = _a.y > _b.y ? _a.y - _b.y : _b.y - _a.y;
+		return 10 * (dx + dy) - 6 * std::min(dx, dy);   // 14*min + 10*(max-min)
+	};
+
+	std::vector<uint32_t> costs(uint32_t(gridWidth) * gridHeight, UINT32_MAX);
+
+	using Entry = std::pair<uint32_t, uint32_t>;        // (cost, index)
+
+	std::priority_queue<Entry, std::vector<Entry>, std::greater<Entry>> open;
+
+	uint32_t startIndex = getFieldIndex(_startPos);
+	costs[startIndex] = 0;
+	open.push({ 0, heuristic(_startPos, _endpos) });
+
+	std::vector<uint32_t> parent(size_t(gridWidth) * gridHeight, UINT32_MAX);
+
+	bool found = false;
+
+	while (!open.empty()) {
+		auto [f, index] = open.top();
+		open.pop();
+
+		glm::uvec2 pos{ index % gridWidth, index / gridWidth };
+		uint32_t g = costs[index];
+
+		if (f > g + heuristic(pos, _endpos)) continue;
+
+		if (pos == _endpos) {
+			found = true; break;
+		}
+
+		forEachNeighbour(pos, [&](Step _step) {
+			uint32_t neighbourG = g + _step.cost;
+			uint32_t neighbourIndex = getFieldIndex(_step.pos);
+
+			if (neighbourG < costs[neighbourIndex]) {
+				costs[neighbourIndex] = neighbourG;
+				parent[neighbourIndex] = index;
+				open.push({ neighbourG + heuristic(_step.pos, _endpos), neighbourIndex});
+			}
+			});
+	}
+
+	if (!found) return nullptr;
+	std::shared_ptr<Path> path = std::make_shared<Path>();
+	for (uint32_t i = getFieldIndex(_endpos); i != UINT32_MAX; i = parent[i])
+		path->push_back({ i % gridWidth, i / gridWidth });
+	std::reverse(path->begin(), path->end());
+	return path;
+}
+
+const glm::vec2* NavigationManager::getDirectionToControlPoint(uint32_t _pointID, const glm::vec2& _worldPos) {
 	if (!isLocationWithinGrid(_worldPos) || _pointID >= controlPointData.size()) return nullptr;
 
 	glm::uvec2 gridPos = WorldGridBase::getGridLocationFromWorld(_worldPos);
 
-	//If cell location blocked return false
 	if ((*getCell(gridPos) == true)) return nullptr;
 
 	std::shared_ptr<ControlPointData> Data = controlPointData[_pointID];

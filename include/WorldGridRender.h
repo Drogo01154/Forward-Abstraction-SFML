@@ -9,8 +9,5 @@ public:
 	void render(sf::RenderWindow& window);
 
 protected:
-
-	virtual void createGrid(const glm::uvec2& _gridSize) override;
-
-	void initGrid();
+	virtual void initGrid() override;
 };
