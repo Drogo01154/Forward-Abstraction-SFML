@@ -30,6 +30,10 @@ using Path = std::vector<glm::uvec2>;
 class NavigationManager : public WorldGridData<uint8_t> {
 public:
 
+	NavigationManager();
+	NavigationManager(float _startX, float _startY, uint32_t _gridWidth, uint32_t _gridLength, float _worldWidth, float _worldLength);
+	NavigationManager(const glm::vec2& _startPos, const glm::uvec2& _gridSize, const glm::vec2& _worldSize);
+
 	const uint32_t* AddControlPoint(const glm::vec2& _worldPos);
 
 	std::weak_ptr<ControlPointData> getControlPoint(uint32_t _ID) { return (_ID < controlPointData.size()) ? controlPointData[_ID] : nullptr; }
@@ -41,6 +45,7 @@ public:
 	void update(float dt);
 
 	bool isBlocked(const glm::uvec2& _gridPos) { return *getCell(_gridPos); }
+	bool isBlocked(uint32_t _xPos, uint32_t _yPos) { return *getCell(_xPos, _yPos); }
 
 	void reset();
 
@@ -61,7 +66,7 @@ protected:
 			if (nx < 0 || ny < 0 || nx >= int(gridSize->x) || ny >= int(gridSize->y)) continue;
 			if (isBlocked(nx, ny)) continue;
 			bool diag = dir.x != 0 && dir.y != 0;
-			if (diag && (isBlocked(_pos.x + dir.x, _pos.y) || isBlocked(_pos.x, _pos.y + dir.y))) continue;
+			if (diag && (isBlocked({ _pos.x + dir.x, _pos.y }) || isBlocked(_pos.x, _pos.y + dir.y))) continue;
 			_func(Step{ { nx, ny }, diag ? 14u : 10u });
 		}
 	}

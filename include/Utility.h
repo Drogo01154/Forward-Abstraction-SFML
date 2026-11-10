@@ -62,9 +62,6 @@ namespace FA {
 	inline bool operator==(const SkirmishData& l, const SkirmishData& r) {
 		return l.a == r.a && l.b == r.b;
 	}
-	inline bool operator<(const SkirmishData& l, const SkirmishData& r) {
-		return std::tie(l.a, l.b) < std::tie(r.a, r.b);
-	}
 
 	inline std::string squadToKey(const SquadId& _id) {
 		return std::to_string(_id.team) + "_" + std::to_string(_id.squad);

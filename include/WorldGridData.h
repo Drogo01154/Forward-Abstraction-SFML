@@ -9,15 +9,27 @@ class WorldGridData : public WorldGridBase
 {
 public:
 
-	CellType* getCell(uint32_t _x, uint32_t _y) {
+	WorldGridData() : WorldGridBase() {
+		initGrid();
+	}
+	WorldGridData(float _startX, float _startY, uint32_t _gridWidth, uint32_t _gridLength, float _worldWidth, float _worldLength)
+		: WorldGridBase(_startX, _startY, _gridWidth, _gridLength, _worldWidth, _worldLength) {
+		initGrid();
+	}
+	WorldGridData(const glm::vec2& _startPos, const glm::uvec2& _gridSize, const glm::vec2& _worldSize)
+	: WorldGridBase(_startPos, _gridSize, _worldSize) {
+		initGrid();
+	}
+
+	inline CellType* getCell(uint32_t _x, uint32_t _y) {
 		return ((_x < gridSize.x) && (_y < gridSize.y)) ? &grid[_x][_y] : nullptr;
 	}
 
-	CellType* getCell(const glm::uvec2& _gridPos) {
+	inline CellType* getCell(const glm::uvec2& _gridPos) {
 		return ((_gridPos.x < gridSize.x) && (_gridPos.y < gridSize.y)) ? &grid[_gridPos.x][_gridPos.y] : nullptr;
 	}
 
-	CellType* getCellAtWorld(float _xPos, float _yPos) {
+	inline CellType* getCellAtWorld(float _xPos, float _yPos) {
 		glm::uvec2 gridPos = {
 		static_cast<uint32_t>((_xPos - startPos.x) / cellSize.x),
 		static_cast<uint32_t>((_yPos - startPos.y) / cellSize.y)
@@ -25,7 +37,7 @@ public:
 		return getCell(gridPos);
 	}
 
-	CellType* getCellAtWorld(const glm::vec2& _worldPos) {
+	inline CellType* getCellAtWorld(const glm::vec2& _worldPos) {
 		glm::vec2 posStart = _worldPos - startPos;
 		glm::ivec2 gridPos = {
 			static_cast<uint32_t>(posStart.x / cellSize.x),
@@ -34,7 +46,7 @@ public:
 		return getCell(gridPos);
 	}
 
-	void runFunction(const std::function<void(CellType&, const glm::uvec2&)>& _function) {
+	inline void runFunction(const std::function<void(CellType&, const glm::uvec2&)>& _function) {
 		uint32_t x = 0;
 		for (auto& xIt : grid) {
 			uint32_t y = 0;

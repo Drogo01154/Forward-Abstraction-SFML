@@ -7,7 +7,7 @@ class WorldGridBase {
 public:
 	WorldGridBase() {
 		if (!gridInitalised) return;
-		initGrid();
+		registerInstance();
 	}
 	WorldGridBase(float _startX, float _startY, uint32_t _gridWidth, uint32_t _gridLength, float _worldWidth, float _worldLength) {
 		if (!gridInitalised) {
@@ -16,9 +16,7 @@ public:
 			cellSize = glm::vec2(_worldWidth / _gridWidth, _worldLength / _gridLength);
 		}
 
-		initGrid();
-		Instances.push_back(std::make_shared<WorldGridBase>(this));
-		instanceID = Instances.size() - 1;
+		registerInstance();
 	}
 	WorldGridBase(const glm::vec2& _startPos, const glm::uvec2& _gridSize, const glm::vec2& _worldSize) {
 		if (!gridInitalised) {
@@ -26,9 +24,7 @@ public:
 			gridSize = _gridSize;
 			cellSize = glm::vec2(_worldSize.x / _gridSize.x, _worldSize.y / _gridSize.y);
 		}
-		initGrid();
-		Instances.push_back(std::make_shared<WorldGridBase>(this));
-		instanceID = Instances.size() - 1;
+		registerInstance();
 	}
 
 	~WorldGridBase() {
@@ -124,10 +120,15 @@ public:
 	virtual void deleteGrid() = 0;
 
 protected:
+
+	void registerInstance() {
+		Instances.push_back(this);
+		instanceID = Instances.size() - 1;
+	}
 	inline static glm::vec2 cellSize;
 	inline static glm::vec2 startPos;
 	inline static glm::uvec2 gridSize;
 	inline static bool gridInitalised = false;
-	inline static std::vector<std::shared_ptr<WorldGridBase>> Instances;
+	inline static std::vector<WorldGridBase*> Instances;
 	uint32_t instanceID;
 };
