@@ -20,8 +20,13 @@ FetchContent_Declare(
     GIT_REPOSITORY https://github.com/g-truc/glm.git
     GIT_TAG        0af55ccecd98d4e5a8d1fad7de25ba429d60e863 # 1.0.1
 )
+FetchContent_Declare(
+    json 
+    URL https://github.com/nlohmann/json/releases/download/v3.12.0/json.tar.xz
+)
 FetchContent_MakeAvailable(imgui)
 FetchContent_MakeAvailable(glm)
+FetchContent_MakeAvailable(json)
 
 add_subdirectory(sfml)
 add_subdirectory(imgui-sfml)
