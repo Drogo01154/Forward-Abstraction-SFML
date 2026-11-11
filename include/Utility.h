@@ -1,38 +1,47 @@
+#pragma once
+
 #include <glm/glm.hpp>
 #include <SFML/Graphics.hpp>
 #include <string>
 #include <charconv>
 #include <optional>
 #include <string_view>
+#include <cctype>
+#include <algorithm>
 
 namespace utils {
 
 	template <typename T, glm::qualifier Q = glm::defaultp>
-	glm::vec<2, T, Q> toGLM(const sf::Vector2<T>& _vec) {
+	inline glm::vec<2, T, Q> toGLM(const sf::Vector2<T>& _vec) {
 		return glm::vec<2, T, Q>(_vec.x, _vec.y);
 	}
 
 	template <typename T, glm::qualifier Q = glm::defaultp>
-	glm::vec<3, T, Q> toGLM(const sf::Vector3<T>& _vec) {
-		return glm::vec<3, T, Q>(_vec.x, _vec.y);
+	inline glm::vec<3, T, Q> toGLM(const sf::Vector3<T>& _vec) {
+		return glm::vec<3, T, Q>(_vec.x, _vec.y, _vec.z);
 	}
 
 	template <typename T, glm::qualifier Q>
-	sf::Vector2<T> toSFML(const glm::vec<2, T, Q>& _vec) {
+	inline sf::Vector2<T> toSFML(const glm::vec<2, T, Q>& _vec) {
 		return sf::Vector2<T>(_vec.x, _vec.y);
 	}
 
 	template <typename T, glm::qualifier Q>
-	sf::Vector3<T> toSFML(const glm::vec<3, T, Q>& _vec) {
+	inline sf::Vector3<T> toSFML(const glm::vec<3, T, Q>& _vec) {
 		return sf::Vector3<T>(_vec.x, _vec.y);
 	}
 
-	std::optional<uint32_t> toSize(std::string_view s) {
+	inline std::optional<uint32_t> toSize(std::string_view s) {
 		uint32_t value{};
 		auto [ptr, ec] = std::from_chars(s.data(), s.data() + s.size(), value);
 		if (ec != std::errc{} || ptr != s.data() + s.size())
 			return std::nullopt;
 		return value;
+	}
+
+	inline void toLower(std::string& s) {
+		std::transform(s.begin(), s.end(), s.begin(),
+			[](unsigned char c) { return static_cast<char>(std::tolower(c)); });
 	}
 }
 
@@ -67,9 +76,9 @@ namespace FA {
 		return std::to_string(_id.team) + "_" + std::to_string(_id.squad);
 	}
 
-	inline SquadId squadFromKey(const std::string_view& _key) {
-		uint32_t i = _key.find('_');
-		if (i == std::string::npos) return SquadId();
+	inline SquadId squadFromKey(std::string_view _key) {
+		size_t i = _key.find('_');
+		if (i == std::string_view::npos) return SquadId();
 		auto teamOpt = utils::toSize(_key.substr(0, i));
 		auto squadOpt = utils::toSize(_key.substr(i + 1));
 		if (!teamOpt || !squadOpt) {
@@ -83,7 +92,7 @@ namespace FA {
 	}
 
 	inline SkirmishData skirmishFromKey(const std::string& _key) {
-		uint32_t i = _key.find('-');
+		size_t i = _key.find('-');
 		if (i == std::string::npos) return SkirmishData();
 
 		return SkirmishData(

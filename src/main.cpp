@@ -6,6 +6,8 @@
 #include <imgui-SFML.h>
 #include <imgui.h>
 #include <input.h>
+#include "FileHandler.h"
+#include "ValueSerialisation.h"
 
 void windowProcess(sf::RenderWindow* window, Input* input) {
     while (const std::optional event = window->pollEvent()) {
@@ -66,26 +68,4 @@ int main() {
         
 
 	//WorldGridRender(glm::vec2(0, 0), glm::uvec2(10, 10), glm::vec2(1000));
-
-    /*
-    sf::RenderWindow window(sf::VideoMode(200, 200), "SFML works!");
-    sf::CircleShape shape(100.f);
-    shape.setFillColor(sf::Color::Green);
-
-    while (window.isOpen())
-    {
-        sf::Event event;
-        while (window.pollEvent(event))
-        {
-            if (event.type == sf::Event::Closed)
-                window.close();
-        }
-
-        window.clear();
-        window.draw(shape);
-        window.display();
-    }
-
-    return 0;
-    */
 }
