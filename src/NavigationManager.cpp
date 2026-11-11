@@ -110,12 +110,12 @@ std::shared_ptr<Path> NavigationManager::findAStarPath(const glm::uvec2& _startP
 	auto heuristic = [](const glm::uvec2 & _a, const glm::uvec2 & _b) -> uint32_t {
 		uint32_t dx = _a.x > _b.x ? _a.x - _b.x : _b.x - _a.x;
 		uint32_t dy = _a.y > _b.y ? _a.y - _b.y : _b.y - _a.y;
-		return 10 * (dx + dy) - 6 * std::min(dx, dy);   // 14*min + 10*(max-min)
+		return 10 * (dx + dy) - 6 * std::min(dx, dy);
 	};
 
 	std::vector<uint32_t> costs(uint32_t(gridWidth) * gridHeight, UINT32_MAX);
 
-	using Entry = std::pair<uint32_t, uint32_t>;        // (cost, index)
+	using Entry = std::pair<uint32_t, uint32_t>;
 
 	std::priority_queue<Entry, std::vector<Entry>, std::greater<Entry>> open;
 
