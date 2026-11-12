@@ -1,5 +1,5 @@
 #include "WorldGridRender.h"
-#include "Utility.h"
+#include "SFMLUtility.h"
 
 WorldGridRender::WorldGridRender() : WorldGridData() {
 	initGrid();
