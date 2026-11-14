@@ -45,7 +45,11 @@ struct Transform2D {
     glm::vec2 getRightVector() const { return { std::cos(rotation), std::sin(rotation) }; }
     glm::vec2 getUpVector()    const { return { -std::sin(rotation), std::cos(rotation) }; }
 
-   
+    void move(const glm::vec2& _vec) { position += _vec; }
+    void move(float _x, float _y) { position += glm::vec2(_x, _y); }
+    void move(float _distance) {
+        position += getUpVector() * _distance; 
+    }
 
     void LookAt(glm::vec2 _target) {
         glm::vec2 d = _target - position;
