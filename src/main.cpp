@@ -8,8 +8,7 @@
 #include <input.h>
 #include "FileHandler.h"
 #include <Transform.h>
-#include <Camera.h>
-#include <iostream>
+#include <CameraManager.h>
 
 void windowProcess(sf::RenderWindow* window, Input* input) {
     while (const std::optional event = window->pollEvent()) {
