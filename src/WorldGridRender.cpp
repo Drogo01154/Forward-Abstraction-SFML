@@ -17,15 +17,16 @@ void WorldGridRender::initGrid() {
 	sf::Vector2f cellSize = utils::toSFML(*getCellSize());
 
 	runFunction([this, cellSize](sf::RectangleShape& _rectangle, const glm::uvec2& _gridPos) {
-		_rectangle.setFillColor(sf::Color(0, 0, 0));
-		_rectangle.setOutlineColor(sf::Color(1, 0, 0));
+		_rectangle.setFillColor(sf::Color(40, 40, 40));
+		_rectangle.setOutlineColor(sf::Color(200, 200, 200));
+		_rectangle.setOutlineThickness(-1.f);
 		_rectangle.setPosition(utils::toSFML(getWorldLocationFromGrid(_gridPos)));
 		_rectangle.setSize(cellSize);
 		});
 }
 
-void WorldGridRender::render(sf::RenderWindow& _window) {
+void WorldGridRender::render(sf::RenderWindow& _window, const sf::Transform& _viewMatrix) {
 	runFunction([&, this](sf::RectangleShape& _rectangle, const glm::uvec2& _gridPos) {
-		_window.draw(_rectangle);
+		_window.draw(_rectangle, sf::RenderStates(_viewMatrix));
 		});
 }

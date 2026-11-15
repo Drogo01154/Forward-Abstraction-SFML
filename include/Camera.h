@@ -14,6 +14,8 @@ public:
 
 	inline const bool getUpdated() { return updated; }
 	inline void setUpdated(bool _updated) { updated = _updated; }
+
+	inline void setViewport(const glm::vec2& _viewport) { viewport = _viewport; updated = true; }
 	
 	inline void setPosition(const glm::vec2& _position) { position = _position; updated = true; }
 	inline void setPosition(float _x, float _y) { position = { _x, _y }; updated = true; }

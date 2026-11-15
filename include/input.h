@@ -2,6 +2,8 @@
 
 #include <algorithm>
 #include <iterator>
+#include <SFML/Window/Mouse.hpp>
+#include <SFML/Window/Keyboard.hpp>
 #include <SFML/System/Vector2.hpp>
 
 class Input {
@@ -23,27 +25,32 @@ public:
 	}
 
 	//Functions for setting key as pressed, released and checking current state. 
-	inline void setKeyDown(int key) {
-		if (key < 0 || key >= 256) return;
-		if (!keys[key]) {
-			pressedKeys[key] = true;
-			keys[key] = true;
+	inline void setKeyDown(sf::Keyboard::Key _key) {
+
+		int inputKey = static_cast<int>(_key);
+		if (inputKey < 0 || inputKey >= 256) return;
+		if (!keys[inputKey]) {
+			pressedKeys[inputKey] = true;
+			keys[inputKey] = true;
 		}
 	}
 
-	inline void setKeyUp(int key) {
-		if (key < 0 || key >= 256) return;
-		if (keys[key]) {
-			keys[key] = false;
+	inline void setKeyUp(sf::Keyboard::Key _key) {
+		int inputKey = static_cast<int>(_key);
+		if (inputKey < 0 || inputKey >= 256) return;
+		if (keys[inputKey]) {
+			keys[inputKey] = false;
 		}
 	}
 
-	inline bool isKeyDown(int key) {
-		return (key < 0 || key >= 256) ? false : keys[key];
+	inline bool isKeyDown(sf::Keyboard::Key _key) {
+		int inputKey = static_cast<int>(_key);
+		return (inputKey < 0 || inputKey >= 256) ? false : keys[inputKey];
 	}
 
-	inline bool isPressed(int key) {
-		return (key < 0 || key >= 256) ? false : pressedKeys[key];
+	inline bool isPressed(sf::Keyboard::Key _key) {
+		int inputKey = static_cast<int>(_key);
+		return (inputKey < 0 || inputKey >= 256) ? false : pressedKeys[inputKey];
 	}
 
 	inline void setMouseX(int lx) {
