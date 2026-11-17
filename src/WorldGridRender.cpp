@@ -13,6 +13,10 @@ WorldGridRender::WorldGridRender(const glm::vec2& _startPos, const glm::uvec2& _
 	initGrid();
 }
 
+void WorldGridRender::addDirectionTexture(TextureInstance _directionTexture) {
+	directionTexture = _directionTexture;
+}
+
 void WorldGridRender::initGrid() {
 	sf::Vector2f cellSize = utils::toSFML(*getCellSize());
 

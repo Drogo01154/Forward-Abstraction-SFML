@@ -1,15 +1,30 @@
 #include "Application.h"
 #include "SFMLUtility.h"
+#include <iostream>
 
-Application::Application(const WindowConfig& _cfg) {
+Application::Application(const WindowConfig& _cfg) 
+    : m_textureManager({".png", ".jpg", ".jpeg", ".bmp", ".tga", ".gif", ".psd", ".hdr", "pic" ,"pnm"},
+        [](const std::string& _filename, const std::wstring& _filePath, const std::string& _extention)->std::shared_ptr<sf::Texture> {
+            auto texture = std::make_shared<sf::Texture>();
+            if (!texture->loadFromFile(_filePath)) {   
+                std::cout << "Failed to load texture: " << _filename << '\n';
+                return nullptr;
+            }
+            return texture;
+        })
+
+    {
     m_window = std::make_shared<sf::RenderWindow>(sf::VideoMode({ _cfg.windowWidth, _cfg.windowHeight }), _cfg.title);
     m_ImGuiWindow = std::make_shared<sf::RenderWindow>(sf::VideoMode({ _cfg.ImGuiWindowWidth, _cfg.ImGuiWindowHeight }), (_cfg.title + " ImGui Menu:").c_str());
 
     m_window->setVerticalSyncEnabled(_cfg.vsync);   // main window only
+    m_window->setMouseCursorVisible(false);
     m_ImGuiWindow->setFramerateLimit(60);
 
     if (!ImGui::SFML::Init(*m_ImGuiWindow))
         throw std::runtime_error("ImGui-SFML init failed");
+
+    
 }
 
 Application::~Application() {

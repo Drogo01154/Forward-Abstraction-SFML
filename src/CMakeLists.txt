@@ -6,6 +6,12 @@ add_executable(Forward_Abstraction_SFML
     ForwardAbstractionDebugger.cpp
  "Application.cpp" "ForwardAbstractionDebugger.cpp")
 
+add_custom_command(TARGET Forward_Abstraction_SFML POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+        ${CMAKE_SOURCE_DIR}/res
+        $<TARGET_FILE_DIR:Forward_Abstraction_SFML>/res
+)
+
 target_link_libraries(Forward_Abstraction_SFML PRIVATE glm::glm)
 target_link_libraries(Forward_Abstraction_SFML PRIVATE SFML::Graphics)
 target_link_libraries(Forward_Abstraction_SFML PRIVATE ImGui-SFML::ImGui-SFML)

@@ -23,6 +23,7 @@ class Converters
 		WideCharToMultiByte(CP_UTF8, 0, wstr_ptr, wstr_len, str.data(), str_len, nullptr, nullptr);
 		return str;
 	}
+
 public:
 	inline static std::wstring convert_to_wstring(const std::string& str) {
 		return convert_UTF8_to_UTF16<wchar_t>(str);

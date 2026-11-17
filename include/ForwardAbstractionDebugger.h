@@ -1,6 +1,7 @@
 #include "Application.h"
 #include <SFML/Graphics/CircleShape.hpp>
 #include "WorldGridRender.h"
+#include "Mouse.h"
 
 class ForwardAbstractionDebugger : public Application {
 public:
@@ -11,5 +12,6 @@ protected:
     virtual void onRender(const sf::Transform& _viewMatrix) override;
     virtual void onImGuiRender() override;
 
-    std::unique_ptr<WorldGridRender> grid;
+    std::unique_ptr<WorldGridRender> m_renderGrid;
+    std::unique_ptr<Mouse> m_mouse;
 };

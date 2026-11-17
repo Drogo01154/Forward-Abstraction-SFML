@@ -3,9 +3,11 @@
 #include <SFML/Graphics/RenderWindow.hpp>
 #include <SFML/System/Clock.hpp>
 #include <SFML/Window/Event.hpp>
-
+#include "ResourceManager.h"
 #include <imgui-SFML.h>
 #include <imgui.h>
+
+using TextureInstance = Instance<std::string, sf::Texture>;
 
 struct WindowConfig {
     std::string title = "Application";
@@ -33,6 +35,8 @@ protected:
     std::shared_ptr<sf::RenderWindow> m_ImGuiWindow;
     CameraManager m_cameras;
     Input m_input;
+
+    ResourceManager<sf::Texture> m_textureManager;
 private:
     
     bool m_running = true;

@@ -11,6 +11,7 @@
 #include <algorithm> 
 #include <typeinfo>
 #include "utility.h"
+#include <iostream>
 
 
 using ExtensionVec = std::vector<std::string>;
@@ -39,7 +40,7 @@ struct FileType : public FileTypeBase {
 class FileHandler {
 public:
 	template<typename Type>
-	static inline void addFileType(const ExtensionVec& _Extensions, LoadFunction<Type> _function) {
+	static inline bool addFileType(const ExtensionVec& _Extensions, const LoadFunction<Type>& _function) {
 		std::type_index key = getTypeKey<Type>();
 		auto [it, inserted] = fileMap.try_emplace(key);
 		if (inserted) {
@@ -50,7 +51,9 @@ public:
 				utils::toLower(ext);
 			}
 			newType->loadFunction = _function;
+			return true;
 		}
+		return false;
 	}
 
 	template<typename Type>
@@ -69,9 +72,13 @@ public:
 
 	static inline void LocateFilesInFolder(const wchar_t* _DirectoryPath) {
 
-
-
 		std::string extension;	//String for storing files extension type
+
+		std::error_code ec;
+		if (!std::filesystem::is_directory(_DirectoryPath, ec)) {
+			std::wcout << L"Folder not found: " << std::filesystem::absolute(_DirectoryPath, ec) << L"\n";
+			return;
+		}
 
 		for (const auto& entry : std::filesystem::recursive_directory_iterator(_DirectoryPath))
 		{
@@ -102,6 +109,17 @@ public:
 				}
 			}
 		}
+	}
+
+	template<typename Type>
+	inline static bool DoesFileExist(const std::string& _fileName) {
+		auto typeIt = fileMap.find(getTypeKey<Type>());
+		if (typeIt == fileMap.end()) {
+			FileType<Type>* newType = static_cast<FileType<Type>*>(typeIt->second.get());
+			auto fileIt = newType->filePaths.find(_fileName);
+			return (fileIt != newType->filePaths.end());
+		}
+		return false;
 	}
 
 protected:

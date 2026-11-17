@@ -2,6 +2,10 @@
 #include "WorldGridData.h"
 #include <SFML/Graphics.hpp>
 #include <memory>
+#include <ResourceManager.h>
+#include <NavigationManager.h>
+
+using TextureInstance = Instance<std::string, sf::Texture>;
 
 class WorldGridRender : public WorldGridData<sf::RectangleShape> {
 public:
@@ -12,6 +16,12 @@ public:
 
 	void render(sf::RenderWindow& window, const sf::Transform& _viewMatrix);
 
+	void addDirectionTexture(TextureInstance _directionTexture);
+
 protected:
 	virtual void initGrid() override;
+
+	NavigationManager* m_NavigationManager;
+	TextureInstance directionTexture;
+	
 };
