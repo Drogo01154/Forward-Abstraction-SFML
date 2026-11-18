@@ -5,7 +5,8 @@ void ForwardAbstractionDebugger::onInit() {
 	//Make sure anything loading files runs after this and anything that allocated a resource manager does so before
 	FileHandler::LocateFilesInFolder(L"./res");
 
-	m_renderGrid = std::make_unique<WorldGridRender>(0, 0, 10, 10, 1000, 1000);
+	m_navigationGrid = std::make_unique<NavigationManager>(0, 0, 10, 10, 1000, 1000);
+	m_renderGrid = std::make_unique<WorldGridRender>();
 
 	m_mouse = std::make_unique<Mouse>(&m_textureManager, &m_input, m_window.get());
 	m_cameras.addCamera();
@@ -20,6 +21,15 @@ void ForwardAbstractionDebugger::onUpdate(float _dt) {
 		dir.x -= 1;
 	if (m_input.isKeyDown(sf::Keyboard::Key::D))
 		dir.x += 1;
+
+	if (m_input.isMouseButtonPressed(sf::Mouse::Button::Left)) {
+		sf::Vector2i mousePos = m_input.getMousePos();
+		glm::vec2 worldPos = { mousePos.x, mousePos.y };
+		if (m_cameras.isCamera()) {
+			worldPos = m_cameras.getSelectedCamera()->screenToWorld(worldPos);
+		}
+		m_renderGrid->toggleWorldLocationBlocked(m_navigationGrid.get(), worldPos);
+	}
 
 	m_cameras.getSelectedCamera()->move(dir.x, dir.y);
 

@@ -60,7 +60,7 @@ public:
 protected:
 
 	virtual void initGrid() {
-		if (gridInitalised) return;
+		if (!gridInitalised) return;
 		for (uint32_t x = 0; x < gridSize.x; ++x) {
 
 			grid.push_back(std::vector<CellType>());
@@ -68,7 +68,6 @@ protected:
 				grid[x].push_back(CellType());
 			}
 		}
-		gridInitalised = true;
 	}
 	virtual void deleteGrid() {
 		grid.clear();

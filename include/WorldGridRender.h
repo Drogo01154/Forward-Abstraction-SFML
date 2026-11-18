@@ -16,6 +16,12 @@ public:
 
 	void render(sf::RenderWindow& window, const sf::Transform& _viewMatrix);
 
+	void updateGridBlocked(WorldGridData<uint8_t>* _blockedGrid);
+	void setGridLocationBlocked(const glm::uvec2& _gridPos);
+	void setGridWorldLocationBlocked(const glm::vec2& _worldPos);
+	void toggleGridLocationBlocked(WorldGridData<uint8_t>* _blockedGrid, const glm::uvec2& _gridPos);
+	void toggleWorldLocationBlocked(WorldGridData<uint8_t>* _blockedGrid, const glm::vec2& _worldPos);
+
 	void addDirectionTexture(TextureInstance _directionTexture);
 
 protected:
@@ -23,5 +29,9 @@ protected:
 
 	NavigationManager* m_NavigationManager;
 	TextureInstance directionTexture;
+
+	static constexpr sf::Color FREESQUARECOLOUR = sf::Color(200, 200, 200);
+	static constexpr sf::Color BLOCKEDSQUARECOLOUR = sf::Color(40, 40, 40);
+	static constexpr sf::Color SQUAREOUTLINECOLOUR = sf::Color(120, 120, 120);
 	
 };

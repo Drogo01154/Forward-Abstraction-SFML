@@ -34,6 +34,10 @@ public:
 		return true;
 	}
 
+	bool isCamera() {
+		return cameras.size() > 0;
+	}
+
 	void update(float _dt) {
 		if (cameras.size() > 0 && selectedCamera < cameras.size()) {
 			CameraPtr camera = cameras[selectedCamera];

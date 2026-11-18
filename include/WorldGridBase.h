@@ -14,6 +14,7 @@ public:
 			startPos = glm::vec2(_startX, _startY);
 			gridSize = glm::uvec2(_gridWidth, _gridLength);
 			cellSize = glm::vec2(_worldWidth / _gridWidth, _worldLength / _gridLength);
+			gridInitalised = true;
 		}
 
 		registerInstance();
@@ -23,6 +24,7 @@ public:
 			startPos = _startPos;
 			gridSize = _gridSize;
 			cellSize = glm::vec2(_worldSize.x / _gridSize.x, _worldSize.y / _gridSize.y);
+			gridInitalised = true;
 		}
 		registerInstance();
 	}

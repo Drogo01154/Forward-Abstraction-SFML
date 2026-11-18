@@ -18,15 +18,48 @@ void WorldGridRender::addDirectionTexture(TextureInstance _directionTexture) {
 }
 
 void WorldGridRender::initGrid() {
+	if (!gridInitalised) return;
 	sf::Vector2f cellSize = utils::toSFML(*getCellSize());
 
 	runFunction([this, cellSize](sf::RectangleShape& _rectangle, const glm::uvec2& _gridPos) {
-		_rectangle.setFillColor(sf::Color(40, 40, 40));
-		_rectangle.setOutlineColor(sf::Color(200, 200, 200));
+		_rectangle.setFillColor(FREESQUARECOLOUR);
+		_rectangle.setOutlineColor(SQUAREOUTLINECOLOUR);
 		_rectangle.setOutlineThickness(-1.f);
 		_rectangle.setPosition(utils::toSFML(getWorldLocationFromGrid(_gridPos)));
 		_rectangle.setSize(cellSize);
 		});
+}
+
+void WorldGridRender::updateGridBlocked(WorldGridData<uint8_t>* _blockedGrid) {
+	runFunction([_blockedGrid](sf::RectangleShape& _rectangle, const glm::uvec2& _gridPos) {
+		_rectangle.setFillColor(*_blockedGrid->getCell(_gridPos) == true ? BLOCKEDSQUARECOLOUR : FREESQUARECOLOUR);
+		});
+}
+
+void WorldGridRender::setGridLocationBlocked(const glm::uvec2& _gridPos) {
+	if (sf::RectangleShape* rect = getCell(_gridPos)) {
+
+	}
+}
+void WorldGridRender::setGridWorldLocationBlocked(const glm::vec2& _worldPos) {
+	if (sf::RectangleShape* rect = getCellAtWorld(_worldPos)) {
+
+	}
+}
+
+void WorldGridRender::toggleGridLocationBlocked(WorldGridData<uint8_t>* _blockedGrid, const glm::uvec2& _gridPos) {
+	if (sf::RectangleShape* rect = getCell(_gridPos)) {
+		uint8_t* blockedCell = _blockedGrid->getCell(_gridPos);
+		*blockedCell = (*blockedCell == true) ? false : true;
+		rect->setFillColor((*blockedCell == true) ? BLOCKEDSQUARECOLOUR : FREESQUARECOLOUR);
+	}
+}
+void WorldGridRender::toggleWorldLocationBlocked(WorldGridData<uint8_t>* _blockedGrid, const glm::vec2& _worldPos) {
+	if (sf::RectangleShape* rect = getCellAtWorld(_worldPos)) {
+		uint8_t* blockedCell = _blockedGrid->getCellAtWorld(_worldPos);
+		*blockedCell = (*blockedCell == true) ? false : true;
+		rect->setFillColor((*blockedCell == true) ? BLOCKEDSQUARECOLOUR : FREESQUARECOLOUR);
+	}
 }
 
 void WorldGridRender::render(sf::RenderWindow& _window, const sf::Transform& _viewMatrix) {

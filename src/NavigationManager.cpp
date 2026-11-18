@@ -1,12 +1,20 @@
 #include "NavigationManager.h"
 #include <queue>
 
+NavigationManager::NavigationManager() : WorldGridData() {
+	initGrid();
+}
+NavigationManager::NavigationManager(float _startX, float _startY, uint32_t _gridWidth, uint32_t _gridLength, float _worldWidth, float _worldLength)
+	: WorldGridData(_startX, _startY, _gridWidth, _gridLength, _worldWidth, _worldLength) {
+	initGrid();
+}
+NavigationManager::NavigationManager(const glm::vec2& _startPos, const glm::uvec2& _gridSize, const glm::vec2& _worldSize)
+	: WorldGridData(_startPos, _gridSize, _worldSize) {
+	initGrid();
+}
+
 void NavigationManager::initGrid() {
-
-	if (gridInitalised) return;
-
-	WorldGridData<uint8_t>::initGrid();
-
+	if (!gridInitalised) return
 	runFunction([](uint8_t& _isBlocked, const glm::uvec2& _gridPos) {
 		_isBlocked = false;
 		});
