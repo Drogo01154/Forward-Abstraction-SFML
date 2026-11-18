@@ -1,4 +1,5 @@
 #include "ForwardAbstractionDebugger.h"
+#include "ImGuiHelpers.h"
 
 void ForwardAbstractionDebugger::onInit() {
 
@@ -14,13 +15,13 @@ void ForwardAbstractionDebugger::onInit() {
 void ForwardAbstractionDebugger::onUpdate(float _dt) {
 	glm::vec2 dir = { 0,0 };
 	if (m_input.isKeyDown(sf::Keyboard::Key::W))
-		dir.y -= 1;
+		dir.y -= _dt;
 	if (m_input.isKeyDown(sf::Keyboard::Key::S))
-		dir.y += 1;
+		dir.y += _dt;
 	if (m_input.isKeyDown(sf::Keyboard::Key::A))
-		dir.x -= 1;
+		dir.x -= _dt;
 	if (m_input.isKeyDown(sf::Keyboard::Key::D))
-		dir.x += 1;
+		dir.x += _dt;
 
 	if (m_input.isMouseButtonPressed(sf::Mouse::Button::Left)) {
 		sf::Vector2i mousePos = m_input.getMousePos();
@@ -42,4 +43,9 @@ void ForwardAbstractionDebugger::onRender(const sf::Transform& _viewMatrix) {
 }
 void ForwardAbstractionDebugger::onImGuiRender() {
 	ImGui::Text("FPS: %.1f", ImGui::GetIO().Framerate);
+
+	static glm::vec3 vec = { 0, 0, 0 };
+
+	//ImGuiVec3Slider("TestVec", vec, 0.f, 100.f);
+
 }

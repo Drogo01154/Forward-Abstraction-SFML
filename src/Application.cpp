@@ -2,6 +2,8 @@
 #include "SFMLUtility.h"
 #include <iostream>
 
+#include "ImGuiHelpers.h"
+
 Application::Application(const WindowConfig& _cfg) 
     : m_textureManager({".png", ".jpg", ".jpeg", ".bmp", ".tga", ".gif", ".psd", ".hdr", "pic" ,"pnm"},
         [](const std::string& _filename, const std::wstring& _filePath, const std::string& _extention)->std::shared_ptr<sf::Texture> {

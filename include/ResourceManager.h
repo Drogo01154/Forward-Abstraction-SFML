@@ -3,6 +3,7 @@
 #include "InstanceCache.h"
 #include "FileHandler.h"
 
+
 template<typename Resource>
 class ResourceManager {
 public:

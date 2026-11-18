@@ -18,7 +18,6 @@ public:
 		sf::Vector2i pixel = sf::Mouse::getPosition(*window);   // relative to the window
 		sf::Vector2f world = window->mapPixelToCoords(pixel);   // also correct if you use a view/zoom
 		shape.setPosition(world);
-		
 	}
 
 	void render(sf::RenderWindow& window) {
