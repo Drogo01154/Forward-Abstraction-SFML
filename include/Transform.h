@@ -6,6 +6,7 @@
 #define GLM_ENABLE_EXPERIMENTAL
 #include <glm/gtx/matrix_transform_2d.hpp>
 #include <Utility.h>
+#include <MathHelpers.h>
 
 struct Transform2D {
 	glm::vec2 position{ 0.f };
@@ -26,7 +27,7 @@ struct Transform2D {
         Transform2D t;
 
         float skew;
-        if (!utils::decompose(_m, t.position, t.rotation, t.scale, skew))
+        if (!MHelp::decompose(_m, t.position, t.rotation, t.scale, skew))
             return false;
         _out = t;
         return true;

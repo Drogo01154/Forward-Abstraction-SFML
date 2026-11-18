@@ -7,7 +7,7 @@
 #include <string_view>
 #include <cctype>
 #include <algorithm>
-#include <cmath>
+
 
 namespace utils {
 
@@ -22,42 +22,6 @@ namespace utils {
 	inline void toLower(std::string& _s) {
 		std::transform(_s.begin(), _s.end(), _s.begin(),
 			[](unsigned char _c) { return static_cast<char>(std::tolower(_c)); });
-	}
-
-	inline float rotationFromDirection(glm::vec2 dir)
-	{
-		return std::atan2(dir.y, dir.x);   // range (-π, π]
-	}
-
-	inline bool decompose(const glm::mat3& _m, glm::vec2& _translation, float& _rotation, glm::vec2& _scale, float& _skew) {
-		
-		_translation = glm::vec2(0.f);
-		_rotation = 0.f;
-		_scale = glm::vec2(1.f);
-		_skew = 0.f;
-
-		const float eps = 1e-6f;
-		if (std::abs(_m[0][2]) > eps || std::abs(_m[1][2]) > eps ||
-			std::abs(_m[2][2] - 1.f) > eps) 
-			return false;
-	
-
-		_translation = glm::vec2(_m[2]);
-
-		const glm::vec2 a(_m[0]);
-		const glm::vec2 b(_m[1]);
-
-		const float sx = glm::length(a);
-		if (sx < eps) return false;
-
-		const glm::vec2 r = a / sx;
-		const glm::vec2 perp(-r.y, r.x);
-		const float sy = glm::dot(b, perp);
-
-		_scale = glm::vec2(sx, sy);
-		_rotation = std::atan2(r.y, r.x);
-		_skew = (std::abs(sy) > eps) ? glm::dot(b, r) / sy : 0.f;
-		return true;
 	}
 }
 

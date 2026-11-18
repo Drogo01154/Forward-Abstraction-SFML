@@ -3,7 +3,9 @@
 #include <string>
 #include <unordered_map>
 #include <glm/glm.hpp>
-#include <numbers>
+#include "Utility.h"
+#include "ResourceManager.h"
+
 
 namespace ImGuiHelp {
 	inline bool ImGuiVec3Slider(const char* label, glm::vec3& vec,
@@ -23,18 +25,14 @@ namespace ImGuiHelp {
 		return ImGui::DragFloat3(label, &vec.x, v_speed, v_min, v_max, format, flags);
 	}
 
-	//Helper function for wrapping degrees -180, 180
-	inline float WrapDegrees(float deg) {
-		deg = fmodf(deg + 180.f, 360.f);
-		if (deg < 0.f) deg += 360.f;
-		return deg - 180.f;
+	template<typename Resource>
+	inline Instance<std::string, Resource> ResourceSelectFunction(const char* ImGuiTag, ResourceManager<Resource>& resourceManager) {
+		static int selectedValue = -1;
+		const std::vector<const char*>& charVec = resourceManager.getCharVec();
+		if (ImGui::Combo(ImGuiTag, &selectedValue, charVec.data(), charVec.size())) {
+			return resourceManager.getResource(std::string(charVec[selectedValue]));
+		}
+		return Instance<std::string, Resource>();
 	}
 
-	//Helper function for wrapping radians -PI, PI
-	inline float WrapRadians(float rad) {
-		float PI2 = std::numbers::pi * 2;
-		rad = fmodf(rad + std::numbers::pi, PI2);
-		if (rad < 0.f) rad += PI2;
-		return rad - std::numbers::pi;
-	}
 }

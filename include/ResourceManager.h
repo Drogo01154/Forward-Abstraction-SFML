@@ -32,6 +32,10 @@ public:
 		return FileHandler::DoesFileExist<Resource>(_filename);
 	}
 
+	const std::vector<const char*>& getCharVec() {
+		return cache.getCharVec();
+	}
+
 protected:
 	InstanceCache<std::string, Resource> cache;
 };
