@@ -57,6 +57,26 @@ public:
 	}
 
 	template<typename Type>
+	static inline bool addFile(const std::string& _fileName, const std::wstring& _path, std::string& _extension) {
+		
+		auto typeIt = fileMap.find(getTypeKey<Type>());
+		if (typeIt == fileMap.end()) return false;           // type not registered
+
+		FileTypeBase* type = typeIt->second.get();
+
+		utils::toLower(_extension);
+
+		auto extIt = std::find(type->typeExtensions.begin(), type->typeExtensions.end(), _extension);
+		if (extIt == type->typeExtensions.end()) return false;   // extension not supported by this type
+
+		uint32_t i = static_cast<uint32_t>(extIt - type->typeExtensions.begin());
+		
+		auto [fileIt, inserted] = type->filePaths.try_emplace(_fileName, _path, i);
+		if (!inserted) throw std::runtime_error("Duplicate file: " + _fileName);
+		return true;
+	}
+
+	template<typename Type>
 	static inline std::shared_ptr<Type> loadFile(const std::string& _fileName) {
 		auto typeIt = fileMap.find(getTypeKey<Type>());
 		if (typeIt != fileMap.end()) {
@@ -114,12 +134,8 @@ public:
 	template<typename Type>
 	inline static bool DoesFileExist(const std::string& _fileName) {
 		auto typeIt = fileMap.find(getTypeKey<Type>());
-		if (typeIt == fileMap.end()) {
-			FileType<Type>* newType = static_cast<FileType<Type>*>(typeIt->second.get());
-			auto fileIt = newType->filePaths.find(_fileName);
-			return (fileIt != newType->filePaths.end());
-		}
-		return false;
+		if (typeIt == fileMap.end()) return false;
+		return typeIt->second->filePaths.constains(_fileName);
 	}
 
 protected:

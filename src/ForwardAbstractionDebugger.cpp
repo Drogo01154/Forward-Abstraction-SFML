@@ -7,6 +7,7 @@ void ForwardAbstractionDebugger::onInit() {
 	FileHandler::LocateFilesInFolder(L"./res");
 
 	m_navigationGrid = std::make_unique<NavigationManager>(0, 0, 10, 10, 1000, 1000);
+	m_navigationGrid->initGrid();
 	m_renderGrid = std::make_unique<WorldGridRender>();
 
 	m_mouse = std::make_unique<Mouse>(&m_textureManager, &m_input, m_window.get());
@@ -44,8 +45,31 @@ void ForwardAbstractionDebugger::onRender(const sf::Transform& _viewMatrix) {
 void ForwardAbstractionDebugger::onImGuiRender() {
 	ImGui::Text("FPS: %.1f", ImGui::GetIO().Framerate);
 
-	static glm::vec3 vec = { 0, 0, 0 };
+	/*
+	Instance<std::string, json> jsonInstance;
+	
+	static int selectedValue = -1;
+	const std::vector<const char*>& charVec = resourceManager.getCharVec();
+	if (ImGui::Combo(ImGuiTag, &selectedValue, charVec.data(), charVec.size())) {
+		return resourceManager.getResource(std::string(charVec[selectedValue]));
+	}
+	= ImGuiHelp::ResourceSelectFunction<json>("Select File", m_jsonManager);
+	*/
 
-	//ImGuiVec3Slider("TestVec", vec, 0.f, 100.f);
+	static bool asBSON = false; 
+	std::string label = std::string("Save as ") + (asBSON ? "BSON" : "JSON");
+	if (ImGui::Button(label.c_str())) {
+		asBSON = !asBSON;
+	}
 
+	ImGuiHelp::Buffer256& buffer = ImGuiHelp::InputName("LevelName ##");
+	ImGui::SameLine();
+	if (ImGui::Button("Save Level")) {
+		std::string name = buffer.data;
+		if (name.empty()) return;
+		std::string extension = asBSON ? ".bson" : ".json";
+		std::wstring inputPath = L"res/levelData/" + Converters::convert_to_wstring(name + extension);
+		if (FileHandler::addFile<json>(name, inputPath, extension))
+			m_jsonManager.saveFile(m_navigationGrid->to_json(), name, asBSON);
+	}
 }

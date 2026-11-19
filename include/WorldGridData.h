@@ -9,16 +9,34 @@ class WorldGridData : public WorldGridBase
 {
 public:
 
+	virtual void initGrid() {
+		if (gridInitalised) return;
+		for (uint32_t x = 0; x < gridSize.x; ++x) {
+
+			grid.push_back(std::vector<CellType>());
+			for (uint32_t y = 0; y < gridSize.y; ++y) {
+				grid[x].push_back(CellType());
+			}
+		}
+		gridInitalised = true;
+	}
+
+	virtual void deleteGrid() {
+		for (auto& row : grid) {
+			row.clear();
+		}
+		grid.clear();
+
+		gridInitalised = false;
+	}
+
 	WorldGridData() : WorldGridBase() {
-		initGrid();
 	}
 	WorldGridData(float _startX, float _startY, uint32_t _gridWidth, uint32_t _gridLength, float _worldWidth, float _worldLength)
 		: WorldGridBase(_startX, _startY, _gridWidth, _gridLength, _worldWidth, _worldLength) {
-		initGrid();
 	}
 	WorldGridData(const glm::vec2& _startPos, const glm::uvec2& _gridSize, const glm::vec2& _worldSize)
 	: WorldGridBase(_startPos, _gridSize, _worldSize) {
-		initGrid();
 	}
 
 	inline CellType* getCell(uint32_t _x, uint32_t _y) {
@@ -58,20 +76,6 @@ public:
 		}
 	}
 protected:
-
-	virtual void initGrid() {
-		if (!gridInitalised) return;
-		for (uint32_t x = 0; x < gridSize.x; ++x) {
-
-			grid.push_back(std::vector<CellType>());
-			for (uint32_t y = 0; y < gridSize.y; ++y) {
-				grid[x].push_back(CellType());
-			}
-		}
-	}
-	virtual void deleteGrid() {
-		grid.clear();
-	}
 
 	std::vector<std::vector<CellType>> grid;
 };

@@ -1,9 +1,13 @@
+#pragma once
+
 #include <imgui.h>
 #include <vector>
 #include <string>
 #include <unordered_map>
 #include <glm/glm.hpp>
 #include "Utility.h"
+#include <string_view>
+#include <cstring>
 #include "ResourceManager.h"
 
 
@@ -34,5 +38,16 @@ namespace ImGuiHelp {
 		}
 		return Instance<std::string, Resource>();
 	}
+	struct Buffer256 { char data[256] = {}; };
 
+	inline Buffer256& InputName(const std::string& ImGuiTag) {
+
+		static std::unordered_map<std::string, Buffer256> bufferMap;
+
+		Buffer256& buf = bufferMap.try_emplace(ImGuiTag).first->second;
+
+		ImGui::InputText(ImGuiTag.c_str(), buf.data, sizeof(buf.data));
+			
+		return buf;
+	}
 }

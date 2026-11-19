@@ -36,28 +36,6 @@ public:
 		}
 	}
 
-	virtual void changeGrid(const glm::vec2& _startPos, const glm::uvec2& _gridSize, const glm::vec2& _worldSize) {
-		for (int i = 0; i < Instances.size(); ++i) { Instances[i]->deleteGrid(); }
-
-		startPos = _startPos;
-		gridSize = _gridSize;
-		cellSize = glm::vec2(_worldSize.x / _gridSize.x, _worldSize.y / _gridSize.y);
-
-		for (int i = 0; i < Instances.size(); ++i) { Instances[i]->initGrid(); }
-	}
-
-	virtual void changeGrid(float _startX, float _startY, uint32_t _gridWidth, uint32_t _gridLength, float _worldWidth, float _worldLength) {
-		
-		for (int i = 0; i < Instances.size(); ++i) { Instances[i]->deleteGrid(); }
-
-		startPos = glm::vec2(_startX, _startY);
-		gridSize = glm::uvec2(_gridWidth, _gridLength);
-		cellSize = glm::vec2(_worldWidth / _gridWidth, _worldLength / _gridLength);
-
-		for (int i = 0; i < Instances.size(); ++i) { Instances[i]->initGrid(); }
-		
-	}
-
 	static const glm::uvec2* getGridSize() { return gridInitalised ? &gridSize : nullptr; }
 	static const glm::vec2* getCellSize() { return gridInitalised ? &cellSize : nullptr; }
 	static const glm::vec2* getStartPos() { return gridInitalised ? &startPos : nullptr; }
@@ -120,6 +98,36 @@ public:
 
 	virtual void initGrid() = 0;
 	virtual void deleteGrid() = 0;
+
+	inline static void resizeAllGrids(const glm::vec2& _cellSize, const glm::vec2& _startPos, const glm::uvec2& _gridSize) {
+		for (int i = 0; i < Instances.size(); ++i) { Instances[i]->deleteGrid(); }
+		cellSize = _cellSize;
+		startPos = _startPos;
+		gridSize = _gridSize;
+		for (int i = 0; i < Instances.size(); ++i) { Instances[i]->initGrid(); }
+	}
+
+	inline static void resizeAllGridsByWorldSize (const glm::vec2& _startPos, const glm::uvec2& _gridSize, const glm::vec2& _worldSize) {
+		for (int i = 0; i < Instances.size(); ++i) { Instances[i]->deleteGrid(); }
+
+		startPos = _startPos;
+		gridSize = _gridSize;
+		cellSize = glm::vec2(_worldSize.x / _gridSize.x, _worldSize.y / _gridSize.y);
+
+		for (int i = 0; i < Instances.size(); ++i) { Instances[i]->initGrid(); }
+	}
+
+	inline static void resizeAllGridsByWorldSize(float _startX, float _startY, uint32_t _gridWidth, uint32_t _gridLength, float _worldWidth, float _worldLength) {
+
+		for (int i = 0; i < Instances.size(); ++i) { Instances[i]->deleteGrid(); }
+
+		startPos = glm::vec2(_startX, _startY);
+		gridSize = glm::uvec2(_gridWidth, _gridLength);
+		cellSize = glm::vec2(_worldWidth / _gridWidth, _worldLength / _gridLength);
+
+		for (int i = 0; i < Instances.size(); ++i) { Instances[i]->initGrid(); }
+
+	}
 
 protected:
 

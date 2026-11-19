@@ -3,6 +3,7 @@
 #include <unordered_map>
 #include <memory>
 #include <utility>
+#include "ValueSerialisation.h"
 
 enum Directions {
 	NORTH,
@@ -27,12 +28,16 @@ struct ControlPointData {
 
 using Path = std::vector<glm::uvec2>;
 
+using json = nlohmann::json;
+
 class NavigationManager : public WorldGridData<uint8_t> {
 public:
 
 	NavigationManager();
 	NavigationManager(float _startX, float _startY, uint32_t _gridWidth, uint32_t _gridLength, float _worldWidth, float _worldLength);
 	NavigationManager(const glm::vec2& _startPos, const glm::uvec2& _gridSize, const glm::vec2& _worldSize);
+
+	virtual void initGrid() override;
 
 	const uint32_t* AddControlPoint(const glm::vec2& _worldPos);
 
@@ -53,6 +58,10 @@ public:
 
 	static void setCaptureDelay(float _delay) { captureDelay = _delay; }
 
+	json to_json();
+
+	void from_json(const json& _json);
+
 protected:
 
 	struct Step { glm::uvec2 pos; uint32_t cost; };
@@ -70,8 +79,7 @@ protected:
 			_func(Step{ { nx, ny }, diag ? 14u : 10u });
 		}
 	}
-	
-	virtual void initGrid() override;
+
 
 	static constexpr glm::ivec2 directionVecs[] = {
 		{0, -1}, //North 

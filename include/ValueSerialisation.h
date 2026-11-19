@@ -22,7 +22,7 @@ namespace nlohmann
 		{
 			if (j.size() != N)
 			{
-				Skateboard::Log::Logger::LogMessage(Skateboard::Log::Critical, "Invalid JSON format for glm::vec, incorrect number of elements!");
+				throw std::runtime_error("Invalid JSON format for glm::vec, incorrect number of elements!");
 			}
 			for (glm::length_t i = 0; i < N; ++i)
 			{
@@ -71,13 +71,13 @@ namespace nlohmann
 		{
 			if (j.size() != N0)
 			{
-				Skateboard::Log::Logger::LogMessage(Skateboard::Log::Critical, "Invalid JSON format for glm::mat, incorrect number of elements!");
+				throw std::runtime_error("Invalid JSON format for glm::mat, incorrect number of elements!");
 			}
 			for (glm::length_t i = 0; i < N0; ++i) {
 				json jj = j[i];
 				if (jj.size() != N1)
 				{
-					Skateboard::Log::Logger::LogMessage(Skateboard::Log::Critical, "Invalid JSON format for glm::mat, incorrect number of elements!");
+					throw std::runtime_error("Invalid JSON format for glm::mat, incorrect number of elements!");
 				}
 				for (glm::length_t z = 0; z < N1; ++z)
 				{

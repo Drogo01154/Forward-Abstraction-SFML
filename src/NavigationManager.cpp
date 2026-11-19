@@ -1,20 +1,19 @@
 #include "NavigationManager.h"
 #include <queue>
+#include "ValueSerialisation.h"
 
 NavigationManager::NavigationManager() : WorldGridData() {
-	initGrid();
 }
 NavigationManager::NavigationManager(float _startX, float _startY, uint32_t _gridWidth, uint32_t _gridLength, float _worldWidth, float _worldLength)
 	: WorldGridData(_startX, _startY, _gridWidth, _gridLength, _worldWidth, _worldLength) {
-	initGrid();
 }
 NavigationManager::NavigationManager(const glm::vec2& _startPos, const glm::uvec2& _gridSize, const glm::vec2& _worldSize)
 	: WorldGridData(_startPos, _gridSize, _worldSize) {
-	initGrid();
 }
 
 void NavigationManager::initGrid() {
-	if (!gridInitalised) return
+	if (gridInitalised) return;
+	WorldGridData::initGrid();
 	runFunction([](uint8_t& _isBlocked, const glm::uvec2& _gridPos) {
 		_isBlocked = false;
 		});
@@ -118,7 +117,7 @@ std::shared_ptr<Path> NavigationManager::findAStarPath(const glm::uvec2& _startP
 	auto heuristic = [](const glm::uvec2 & _a, const glm::uvec2 & _b) -> uint32_t {
 		uint32_t dx = _a.x > _b.x ? _a.x - _b.x : _b.x - _a.x;
 		uint32_t dy = _a.y > _b.y ? _a.y - _b.y : _b.y - _a.y;
-		return 10 * (dx + dy) - 6 * std::min(dx, dy);
+		return 10 * (dx + dy) - (6 * (std::min)(dx, dy));
 	};
 
 	std::vector<uint32_t> costs(uint32_t(gridWidth) * gridHeight, UINT32_MAX);
@@ -178,4 +177,39 @@ const glm::vec2* NavigationManager::getDirectionToControlPoint(uint32_t _pointID
 	std::shared_ptr<ControlPointData> Data = controlPointData[_pointID];
 
 	return Data->FlowField.getCell(gridPos);
+}
+
+json NavigationManager::to_json() {
+	json input = nlohmann::json::object();
+
+
+	input["gridSize"] = gridSize;
+	input["startPos"] = startPos;
+	input["cellSize"] = cellSize;
+
+	json& grid = input["ObstacleGrid"];
+	grid = nlohmann::json::array();
+	grid.get_ref<json::array_t&>().resize(gridSize.x);
+	for (uint32_t i = 0; i < gridSize.x; ++i) {
+		grid[i] = nlohmann::json::array();
+		grid[i].get_ref<json::array_t&>().resize(gridSize.y);
+	}
+
+
+	runFunction([&grid](uint8_t& _isBlocked, const glm::uvec2& _gridPos) {
+		grid[_gridPos.x][_gridPos.y] = (_isBlocked != 0);
+		});
+	return input;
+}
+
+void NavigationManager::from_json(const json& _json) {
+
+	WorldGridBase::resizeAllGrids(_json["cellSize"].get<glm::vec2>(), _json["startPos"].get<glm::vec2>(), _json["gridSize"].get<glm::uvec2>());
+
+	const json& grid = _json["ObstacleGrid"];
+
+	runFunction([&grid](uint8_t& _isBlocked, const glm::uvec2& _gridPos) {
+		_isBlocked = grid[_gridPos.x][_gridPos.y].get<bool>();
+		});
+
 }
