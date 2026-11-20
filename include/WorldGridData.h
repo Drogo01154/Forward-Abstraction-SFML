@@ -10,7 +10,7 @@ class WorldGridData : public WorldGridBase
 public:
 
 	virtual void initGrid() {
-		if (gridInitalised) return;
+		if(!gridInitalised) return;
 		for (uint32_t x = 0; x < gridSize.x; ++x) {
 
 			grid.push_back(std::vector<CellType>());
@@ -18,7 +18,6 @@ public:
 				grid[x].push_back(CellType());
 			}
 		}
-		gridInitalised = true;
 	}
 
 	virtual void deleteGrid() {
@@ -26,8 +25,6 @@ public:
 			row.clear();
 		}
 		grid.clear();
-
-		gridInitalised = false;
 	}
 
 	WorldGridData() : WorldGridBase() {

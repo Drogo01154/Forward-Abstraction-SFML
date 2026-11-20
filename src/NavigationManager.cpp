@@ -1,6 +1,7 @@
 #include "NavigationManager.h"
 #include <queue>
 #include "ValueSerialisation.h"
+#include <iostream>
 
 NavigationManager::NavigationManager() : WorldGridData() {
 }
@@ -12,7 +13,7 @@ NavigationManager::NavigationManager(const glm::vec2& _startPos, const glm::uvec
 }
 
 void NavigationManager::initGrid() {
-	if (gridInitalised) return;
+	if (!gridInitalised) return;
 	WorldGridData::initGrid();
 	runFunction([](uint8_t& _isBlocked, const glm::uvec2& _gridPos) {
 		_isBlocked = false;

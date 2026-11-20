@@ -11,7 +11,7 @@ public:
     SerialisationManager() {
         FileHandler::addFileType<json>({ ".json", ".bson" }, [](const std::string& _filename, const std::wstring& _filePath, const std::string& _extension)->std::shared_ptr<json> {
             std::shared_ptr<json> output = nullptr;
-            if (_extension == ".json") {
+            if (_extension == ".bson") {
 
                 std::ifstream inFile(_filePath, std::ios::binary);
                 if (!inFile) throw std::runtime_error("Error opening file " + _filename + " for reading!");
@@ -23,36 +23,37 @@ public:
                 inFile.close();
                 
             }
-            else if (_extension == ".bson") {
+            else if (_extension == ".json") {
                 std::ifstream inFile(_filePath);
                 if (!inFile) throw std::runtime_error("Error opening file " + _filename + " for reading!");
 
                 std::stringstream buffer;
                 buffer << inFile.rdbuf();
-                inFile.close();
+   
                 output = std::make_shared<json>(nlohmann::json::parse(buffer.str()));
+                inFile.close();
             }
             return output;
        });
 	}
 
     void saveFile(const json& _data, const std::string& _filename, bool _asBson) {
-        std::ofstream outFile;
+        const std::wstring ext = _asBson ? L".bson" : L".json";
+        const std::wstring path = L"res/levelData/" + Converters::convert_to_wstring(_filename) + ext;
+
+        std::ofstream outFile(path, std::ios::binary);
+        if (!outFile) throw std::runtime_error("Error opening file " + _filename + " for writing!");
+
         if (_asBson) {
-            std::wstring input = L"res/levelData/" + Converters::convert_to_wstring(_filename) + L".json";
-            outFile = std::ofstream(input, std::ios::binary);
-            if(!outFile.is_open()) throw std::runtime_error("Error opening file " + _filename + " for writing!");
-            outFile << _data.dump();
-            
+            const std::vector<std::uint8_t> as_bson = nlohmann::json::to_bson(_data);
+            outFile.write(reinterpret_cast<const char*>(as_bson.data()),
+                static_cast<std::streamsize>(as_bson.size()));
         }
         else {
-            std::wstring input = L"res/levelData/" + Converters::convert_to_wstring(_filename) + L".json";
-            outFile = std::ofstream(input);
-            if (!outFile.is_open()) throw std::runtime_error("Error opening file " + _filename + " for writing!");
-            std::vector<std::uint8_t> as_bson = nlohmann::json::to_bson(_data);
-            outFile.write(reinterpret_cast<const char*>(as_bson.data()), as_bson.size());
+            outFile << _data.dump(4);
         }
-        outFile.close();
+
+        if (!outFile) throw std::runtime_error("Error writing file " + _filename + "!");
     }
 
     std::shared_ptr<json> loadFile(const std::string& _filename) {

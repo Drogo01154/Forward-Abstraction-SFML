@@ -29,6 +29,7 @@ struct FileTypeBase {
 	virtual ~FileTypeBase() = default;
 	ExtensionVec typeExtensions;
 	std::unordered_map<std::string, FileData> filePaths;
+	std::shared_ptr<std::vector<const char*>> charVec = nullptr;
 };
 
 template<typename Type>
@@ -56,6 +57,30 @@ public:
 		return false;
 	}
 
+	static inline void resetCharVec(FileTypeBase* _type) {
+		std::shared_ptr<std::vector<const char*>>& characterVec = _type->charVec;
+		characterVec.reset();
+		characterVec = std::make_shared<std::vector<const char*>>();
+		characterVec->reserve(_type->filePaths.size());
+		uint32_t i = 0;
+		for (auto& it : _type->filePaths) {
+			characterVec->push_back(it.first.c_str());
+			++i;
+		}
+	}
+
+	template<typename Type>
+	static inline std::shared_ptr<std::vector<const char*>> getCharVec() {
+		auto typeIt = fileMap.find(getTypeKey<Type>());
+		if (typeIt == fileMap.end()) return nullptr;           // type not registered
+
+		FileTypeBase* type = typeIt->second.get();
+		if (!type->charVec) resetCharVec(type);
+			
+
+		return type->charVec;
+	}
+
 	template<typename Type>
 	static inline bool addFile(const std::string& _fileName, const std::wstring& _path, std::string& _extension) {
 		
@@ -73,6 +98,8 @@ public:
 		
 		auto [fileIt, inserted] = type->filePaths.try_emplace(_fileName, _path, i);
 		if (!inserted) throw std::runtime_error("Duplicate file: " + _fileName);
+
+		type->charVec.reset();
 		return true;
 	}
 
@@ -100,8 +127,8 @@ public:
 			return;
 		}
 
-		for (const auto& entry : std::filesystem::recursive_directory_iterator(_DirectoryPath))
-		{
+		std::filesystem::recursive_directory_iterator it(_DirectoryPath, std::filesystem::directory_options::skip_permission_denied, ec);
+		for (const auto& entry : it) {
 			//If regular file
 			if (entry.is_regular_file())
 			{
@@ -125,6 +152,7 @@ public:
 					auto [fileIt, inserted] = type->filePaths.try_emplace(stringName, inputPath, i);
 					if (!inserted) throw std::runtime_error("Duplicate file: " + stringName);
 
+					type->charVec.reset();
 					break;	
 				}
 			}
@@ -135,7 +163,7 @@ public:
 	inline static bool DoesFileExist(const std::string& _fileName) {
 		auto typeIt = fileMap.find(getTypeKey<Type>());
 		if (typeIt == fileMap.end()) return false;
-		return typeIt->second->filePaths.constains(_fileName);
+		return typeIt->second->filePaths.contains(_fileName);
 	}
 
 protected:

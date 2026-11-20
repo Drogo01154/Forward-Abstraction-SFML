@@ -6,7 +6,6 @@
 class WorldGridBase {
 public:
 	WorldGridBase() {
-		if (!gridInitalised) return;
 		registerInstance();
 	}
 	WorldGridBase(float _startX, float _startY, uint32_t _gridWidth, uint32_t _gridLength, float _worldWidth, float _worldLength) {
@@ -16,7 +15,6 @@ public:
 			cellSize = glm::vec2(_worldWidth / _gridWidth, _worldLength / _gridLength);
 			gridInitalised = true;
 		}
-
 		registerInstance();
 	}
 	WorldGridBase(const glm::vec2& _startPos, const glm::uvec2& _gridSize, const glm::vec2& _worldSize) {

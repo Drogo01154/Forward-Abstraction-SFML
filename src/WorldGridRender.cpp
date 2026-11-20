@@ -3,6 +3,11 @@
 
 WorldGridRender::WorldGridRender() : WorldGridData() {
 }
+
+WorldGridRender::WorldGridRender(NavigationManager* _navigationManager) : m_NavigationManager(_navigationManager), WorldGridData() {
+
+}
+
 WorldGridRender::WorldGridRender(float _startX, float _startY, uint32_t _gridWidth, uint32_t _gridLength, float _worldWidth, float _worldLength)
 	: WorldGridData(_startX, _startY, _gridWidth, _gridLength, _worldWidth, _worldLength) {
 }
@@ -17,7 +22,7 @@ void WorldGridRender::addDirectionTexture(TextureInstance _directionTexture) {
 void WorldGridRender::initGrid() {
 
 	WorldGridData::initGrid();
-	if (gridInitalised) return;
+	if (!gridInitalised) return;
 	sf::Vector2f cellSize = utils::toSFML(*getCellSize());
 
 	runFunction([this, cellSize](sf::RectangleShape& _rectangle, const glm::uvec2& _gridPos) {
@@ -29,33 +34,47 @@ void WorldGridRender::initGrid() {
 		});
 }
 
-void WorldGridRender::updateGridBlocked(WorldGridData<uint8_t>* _blockedGrid) {
-	runFunction([_blockedGrid](sf::RectangleShape& _rectangle, const glm::uvec2& _gridPos) {
-		_rectangle.setFillColor(*_blockedGrid->getCell(_gridPos) == true ? BLOCKEDSQUARECOLOUR : FREESQUARECOLOUR);
+void WorldGridRender::updateGridBlocked() {
+	if (!m_NavigationManager) return;
+	runFunction([this](sf::RectangleShape& _rectangle, const glm::uvec2& _gridPos) {
+		const uint8_t* cell = m_NavigationManager->getCell(_gridPos);
+		if (!cell) return;
+		_rectangle.setFillColor(*cell ? BLOCKEDSQUARECOLOUR : FREESQUARECOLOUR);
+
+		std::cout << "Grid Pos: (" << _gridPos.x << "," << _gridPos.y << ") "
+			<< (*cell ? "Blocked" : "Not Blocked") << '\n';
 		});
 }
 
 void WorldGridRender::setGridLocationBlocked(const glm::uvec2& _gridPos) {
+	if (!m_NavigationManager) return;
 	if (sf::RectangleShape* rect = getCell(_gridPos)) {
-
+		uint8_t* blockedCell = m_NavigationManager->getCell(_gridPos);
+		*blockedCell = true;
+		rect->setFillColor(BLOCKEDSQUARECOLOUR);
 	}
 }
 void WorldGridRender::setGridWorldLocationBlocked(const glm::vec2& _worldPos) {
+	if (!m_NavigationManager) return;
 	if (sf::RectangleShape* rect = getCellAtWorld(_worldPos)) {
-
+		uint8_t* blockedCell = m_NavigationManager->getCellAtWorld(_worldPos);
+		*blockedCell = true;
+		rect->setFillColor(BLOCKEDSQUARECOLOUR);
 	}
 }
 
-void WorldGridRender::toggleGridLocationBlocked(WorldGridData<uint8_t>* _blockedGrid, const glm::uvec2& _gridPos) {
+void WorldGridRender::toggleGridLocationBlocked(const glm::uvec2& _gridPos) {
+	if (!m_NavigationManager) return;
 	if (sf::RectangleShape* rect = getCell(_gridPos)) {
-		uint8_t* blockedCell = _blockedGrid->getCell(_gridPos);
+		uint8_t* blockedCell = m_NavigationManager->getCell(_gridPos);
 		*blockedCell = (*blockedCell == true) ? false : true;
 		rect->setFillColor((*blockedCell == true) ? BLOCKEDSQUARECOLOUR : FREESQUARECOLOUR);
 	}
 }
-void WorldGridRender::toggleWorldLocationBlocked(WorldGridData<uint8_t>* _blockedGrid, const glm::vec2& _worldPos) {
+void WorldGridRender::toggleWorldLocationBlocked(const glm::vec2& _worldPos) {
+	if (!m_NavigationManager) return;
 	if (sf::RectangleShape* rect = getCellAtWorld(_worldPos)) {
-		uint8_t* blockedCell = _blockedGrid->getCellAtWorld(_worldPos);
+		uint8_t* blockedCell = m_NavigationManager->getCellAtWorld(_worldPos);
 		*blockedCell = (*blockedCell == true) ? false : true;
 		rect->setFillColor((*blockedCell == true) ? BLOCKEDSQUARECOLOUR : FREESQUARECOLOUR);
 	}

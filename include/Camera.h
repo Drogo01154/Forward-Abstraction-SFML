@@ -26,10 +26,14 @@ public:
 	inline void rotate(float _rotation) { rotation += _rotation;  updated = true; }
 	inline void rotateDegrees(float _rotation) { rotation += glm::radians(_rotation); updated = true; }
 	inline float asDegrees() { return glm::degrees(rotation); updated = true; }
+	inline void setMoveSpeed() { float moveSpeed; }
+	inline float* getMoveSpeedPtr() { return &moveSpeed; }
+	inline const float getMoveSpeed() { return moveSpeed; }
 
-	inline void move(const glm::vec2& _vec) { position += _vec; updated = true; }
-	inline void move(float _x, float _y) { position += glm::vec2(_x, _y); updated = true; }
-	inline void move(float _distance) {
+
+	inline void move(const glm::vec2& _dir) { position += _dir * moveSpeed; updated = true; }
+	inline void move(float _x, float _y) { position += glm::vec2(_x, _y) * moveSpeed; updated = true; }
+	inline void moveUp(float _distance) {
 		position += getUpVector() * _distance; updated = true;
 	}
 	inline void moveRight(float _distance) {
@@ -66,6 +70,8 @@ protected:
 	float rotation; // in radians
 	float zoom; // scaling stuff
 	glm::vec2 viewport;
+
+	float moveSpeed = 1000.f;
 
 	bool updated;
 };

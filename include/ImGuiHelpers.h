@@ -9,6 +9,9 @@
 #include <string_view>
 #include <cstring>
 #include "ResourceManager.h"
+#include <nlohmann/json.hpp>
+
+using json = nlohmann::json;
 
 
 namespace ImGuiHelp {
@@ -38,6 +41,16 @@ namespace ImGuiHelp {
 		}
 		return Instance<std::string, Resource>();
 	}
+
+	template<typename Type>
+	inline const char* FileSelectFunction(const char* ImGuiTag) {
+		static int selectedValue = -1;
+
+		std::shared_ptr<std::vector<const char*>> charVec = FileHandler::getCharVec<json>();
+		if (ImGui::Combo(ImGuiTag, &selectedValue, charVec->data(), charVec->size())) {}
+		return (selectedValue >= 0) ? (*charVec)[selectedValue] : nullptr;
+	}
+
 	struct Buffer256 { char data[256] = {}; };
 
 	inline Buffer256& InputName(const std::string& ImGuiTag) {
