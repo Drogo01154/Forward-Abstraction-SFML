@@ -20,31 +20,6 @@ void NavigationManager::initGrid() {
 		});
 }
 
-const uint32_t* NavigationManager::AddControlPoint(const glm::vec2& _worldPos) {
-
-	if (!isLocationWithinGrid(_worldPos)) return nullptr;
-
-	glm::uvec2 gridPos = WorldGridBase::getGridLocationFromWorld(_worldPos);
-
-	//If cell location blocked return false
-	if ((*getCell(gridPos) == true)) return nullptr;
-
-	std::shared_ptr<ControlPointData> PointData = std::make_shared<ControlPointData>();
-
-	PointData->captureTimer = captureDelay;
-	PointData->location = _worldPos;
-
-	PointData->gridPos = gridPos;
-
-	PointData->ID = controlPointData.size();
-
-	generateField(PointData->FlowField, PointData->gridPos);
-	
-	controlPointData.push_back(PointData);
-	
-	return &PointData->ID;
-}
-
 void NavigationManager::generateField(WorldGridData<glm::vec2>& _flowField, const glm::uvec2& _targetGridPos) {
 
 	const glm::uvec2* gridSize = getGridSize();
@@ -166,18 +141,6 @@ std::shared_ptr<Path> NavigationManager::findAStarPath(const glm::uvec2& _startP
 		path->push_back({ i % gridWidth, i / gridWidth });
 	std::reverse(path->begin(), path->end());
 	return path;
-}
-
-const glm::vec2* NavigationManager::getDirectionToControlPoint(uint32_t _pointID, const glm::vec2& _worldPos) {
-	if (!isLocationWithinGrid(_worldPos) || _pointID >= controlPointData.size()) return nullptr;
-
-	glm::uvec2 gridPos = WorldGridBase::getGridLocationFromWorld(_worldPos);
-
-	if ((*getCell(gridPos) == true)) return nullptr;
-
-	std::shared_ptr<ControlPointData> Data = controlPointData[_pointID];
-
-	return Data->FlowField.getCell(gridPos);
 }
 
 json NavigationManager::to_json() {

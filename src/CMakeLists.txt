@@ -4,7 +4,9 @@ add_executable(Forward_Abstraction_SFML
     NavigationManager.cpp
     Application.cpp
     ForwardAbstractionDebugger.cpp
- "Application.cpp" "ForwardAbstractionDebugger.cpp")
+    ControlPointManager.cpp
+    ControlPointRender.cpp
+ "Application.cpp" "ForwardAbstractionDebugger.cpp" "ControlPointManager.cpp")
 
 add_custom_command(TARGET Forward_Abstraction_SFML POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_directory

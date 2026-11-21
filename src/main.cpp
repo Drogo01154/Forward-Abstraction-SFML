@@ -1,4 +1,3 @@
-
 #include "ForwardAbstractionDebugger.h"
 
 int main() {

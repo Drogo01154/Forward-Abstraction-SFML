@@ -4,16 +4,25 @@
 #include <memory>
 #include <ResourceManager.h>
 #include <NavigationManager.h>
+#include <utility>
 
 using TextureInstance = Instance<std::string, sf::Texture>;
 
-class WorldGridRender : public WorldGridData<sf::RectangleShape> {
+struct RenderableData {
+	sf::RectangleShape rect;
+	bool ShowDirection = false;
+	sf::Sprite directionSprite;
+
+	explicit RenderableData(const sf::Texture& tex) : directionSprite(tex) {}
+};
+
+class WorldGridRender : public WorldGridData<RenderableData> {
 public:
 
 	WorldGridRender();
-	WorldGridRender(NavigationManager* _navigationManager);
-	WorldGridRender(float _startX, float _startY, uint32_t _gridWidth, uint32_t _gridLength, float _worldWidth, float _worldLength);
-	WorldGridRender(const glm::vec2& _startPos, const glm::uvec2& _gridSize, const glm::vec2& _worldSize);
+	WorldGridRender(NavigationManager* _navigationManager, ResourceManager<sf::Texture>* _textureManager);
+	WorldGridRender(float _startX, float _startY, uint32_t _gridWidth, uint32_t _gridLength, float _worldWidth, float _worldLength) = delete;
+	WorldGridRender(const glm::vec2& _startPos, const glm::uvec2& _gridSize, const glm::vec2& _worldSize) = delete;
 
 	void render(sf::RenderWindow& window, const sf::Transform& _viewMatrix);
 
@@ -23,7 +32,8 @@ public:
 	void toggleGridLocationBlocked(const glm::uvec2& _gridPos);
 	void toggleWorldLocationBlocked(const glm::vec2& _worldPos);
 
-	void addDirectionTexture(TextureInstance _directionTexture);
+	void DebugPathField(WorldGridData<glm::vec2>& _flowField);
+	void ResetPathField();
 
 	virtual void initGrid() override;
 
