@@ -28,7 +28,7 @@ protected:
 
 	float controlPointRadius;
 	
-	static constexpr float RENDERRADIUS = 10.f;
-	static constexpr sf::Color AREACOLOUR = sf::Color(0, 200, 0, 0.2f);
-	static constexpr sf::Color POINTCOLOUR = sf::Color(0, 0, 200);
+	static constexpr float RENDERRADIUS = 20.f;
+	static constexpr sf::Color AREACOLOUR = sf::Color(0, 200, 0, 55.f);
+	static constexpr sf::Color POINTCOLOUR = sf::Color(255, 255, 0);
 };

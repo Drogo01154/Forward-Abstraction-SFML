@@ -12,12 +12,8 @@ NavigationManager::NavigationManager(const glm::vec2& _startPos, const glm::uvec
 	: WorldGridData(_startPos, _gridSize, _worldSize) {
 }
 
-void NavigationManager::initGrid() {
-	if (!gridInitalised) return;
-	WorldGridData::initGrid();
-	runFunction([](uint8_t& _isBlocked, const glm::uvec2& _gridPos) {
-		_isBlocked = false;
-		});
+uint8_t NavigationManager::buildType(uint32_t _x, uint32_t _y) {
+	return false;
 }
 
 void NavigationManager::generateField(WorldGridData<glm::vec2>& _flowField, const glm::uvec2& _targetGridPos) {
@@ -168,12 +164,15 @@ json NavigationManager::to_json() {
 
 void NavigationManager::from_json(const json& _json) {
 
-	WorldGridBase::resizeAllGrids(_json["cellSize"].get<glm::vec2>(), _json["startPos"].get<glm::vec2>(), _json["gridSize"].get<glm::uvec2>());
+	glm::uvec2 gridSize = _json["gridSize"].get<glm::uvec2>();
+	glm::vec2 cellSize = _json["cellSize"].get<glm::vec2>();
+	glm::vec2 startPos = _json["startPos"].get<glm::vec2>();
+
+	WorldGridBase::resizeAllGrids(cellSize, startPos, gridSize);
 
 	const json& grid = _json["ObstacleGrid"];
 
 	runFunction([&grid](uint8_t& _isBlocked, const glm::uvec2& _gridPos) {
 		_isBlocked = grid[_gridPos.x][_gridPos.y].get<bool>();
 		});
-
 }

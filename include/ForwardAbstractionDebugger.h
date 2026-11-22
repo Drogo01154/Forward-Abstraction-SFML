@@ -30,5 +30,12 @@ protected:
     std::unique_ptr<Mouse> m_mouse;
     SerialisationManager m_jsonManager;
 
+    WorldGridData<glm::vec2>* selectedField = nullptr;
+
     ImGuiModes ImGuiMode;
+
+    void UpdateFields(bool _stopDebugging);
+    void UpdateDebuggedField(bool _stopDebugging);
+    void DebugFieldButton(const char* _tag, WorldGridData<glm::vec2>* _field);
+    void resyncGrid(bool _regenFields);
 };

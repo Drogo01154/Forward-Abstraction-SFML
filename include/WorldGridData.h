@@ -3,19 +3,30 @@
 #include "WorldGridBase.h"
 #include <functional>
 #include <vector>
+#include <type_traits>
+#include <stdexcept>
 
 template<typename CellType>
 class WorldGridData : public WorldGridBase
 {
 public:
 
-	virtual void initGrid() {
+	virtual CellType buildType(uint32_t _x, uint32_t _y) {
+		if constexpr (std::is_default_constructible_v<CellType>) {
+			return CellType();
+		}
+		else {
+			throw std::logic_error("buildType must be overridden for this CellType");
+		}
+	}
+
+	void initGrid() {
 		if(!gridInitalised) return;
 		for (uint32_t x = 0; x < gridSize.x; ++x) {
 
 			grid.push_back(std::vector<CellType>());
 			for (uint32_t y = 0; y < gridSize.y; ++y) {
-				grid[x].push_back(CellType());
+				grid[x].push_back(buildType(x, y));
 			}
 		}
 	}

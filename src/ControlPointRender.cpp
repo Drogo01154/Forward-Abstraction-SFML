@@ -40,13 +40,15 @@ std::shared_ptr<controlPointRenderable> ControlPointRender::setupCommandPoint(co
 	sf::CircleShape& area = pointRender->areaRender;
 	sf::CircleShape& shape = pointRender->pointRender;
 
-	area.setPosition(sfLocation);
+	
 	area.setRadius(controlPointRadius);
+	area.setOrigin({ controlPointRadius, controlPointRadius });
 	area.setFillColor(AREACOLOUR);
+	area.setPosition(sfLocation);
 
-	shape.setPosition(sfLocation);
 	shape.setRadius(RENDERRADIUS);
+	shape.setOrigin({ RENDERRADIUS, RENDERRADIUS });
 	shape.setFillColor(POINTCOLOUR);
-
+	shape.setPosition(sfLocation);
 	return pointRender;
 }

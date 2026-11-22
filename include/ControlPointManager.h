@@ -49,8 +49,9 @@ class ControlPointManager {
 		NavigationManager* m_navigationManager;
 
 		static inline float captureDelay = 10.f;
-		static inline float ControlPointRadius = 500.f;
+		static inline float ControlPointRadius = 200.f;
 
 		std::vector<std::shared_ptr<ControlPointData>> controlPointData;
 		std::shared_ptr<std::vector<const char*>> controlPointCharVec = nullptr;
+		std::vector<std::string> stringVec;
 };

@@ -28,7 +28,7 @@ public:
 	NavigationManager(float _startX, float _startY, uint32_t _gridWidth, uint32_t _gridLength, float _worldWidth, float _worldLength);
 	NavigationManager(const glm::vec2& _startPos, const glm::uvec2& _gridSize, const glm::vec2& _worldSize);
 
-	virtual void initGrid() override;
+	virtual uint8_t buildType(uint32_t _x, uint32_t _y) override;
 
 	void generateField(WorldGridData<glm::vec2>& _flowField, const glm::uvec2& _gridPos);
 

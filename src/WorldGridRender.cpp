@@ -9,33 +9,29 @@ WorldGridRender::WorldGridRender(NavigationManager* _navigationManager, Resource
 	if (!directionTexture.IsValid()) throw std::runtime_error("Error: Direction texture is not valid!");
 }
 
-void WorldGridRender::initGrid() {
-
-	WorldGridData::initGrid();
-	if (!gridInitalised) return;
+RenderableData WorldGridRender::buildType(uint32_t _x, uint32_t _y) {
 	sf::Vector2f cellSize = utils::toSFML(*getCellSize());
 
-	runFunction([this, cellSize](RenderableData& _renderData, const glm::uvec2& _gridPos) {
+	sf::Vector2f worldPosition = utils::toSFML(getWorldLocationFromGrid(glm::uvec2(_x, _y)));
 
-		sf::Vector2f worldPosition = utils::toSFML(getWorldLocationFromGrid(_gridPos));
+	RenderableData renderData(*directionTexture.Get());
 
-		sf::RectangleShape& rectangle = _renderData.rect;
-			rectangle.setFillColor(FREESQUARECOLOUR);
-			rectangle.setOutlineColor(SQUAREOUTLINECOLOUR);
-			rectangle.setOutlineThickness(-1.f);
-			rectangle.setPosition(worldPosition);
-			rectangle.setSize(cellSize);
+	sf::RectangleShape& rectangle = renderData.rect;
+	rectangle.setFillColor(FREESQUARECOLOUR);
+	rectangle.setOutlineColor(SQUAREOUTLINECOLOUR);
+	rectangle.setOutlineThickness(-1.f);
+	rectangle.setPosition(worldPosition);
+	rectangle.setSize(cellSize);
 
-			sf::Sprite& directionSprite = _renderData.directionSprite;
-			directionSprite.setTexture(*directionTexture.Get());
-			directionSprite.setPosition(worldPosition);
-			directionSprite.setTextureRect(sf::IntRect({ 0, 0 }, { 32, 32 }));
-			const sf::IntRect rect = directionSprite.getTextureRect();
-			directionSprite.setScale({
-				cellSize.x / static_cast<float>(rect.size.x),
-				cellSize.y / static_cast<float>(rect.size.y) });
+	sf::Sprite& directionSprite = renderData.directionSprite;
+	directionSprite.setPosition(worldPosition);
+	directionSprite.setTextureRect(sf::IntRect({ 0, 0 }, { 32, 32 }));
+	const sf::IntRect rect = directionSprite.getTextureRect();
+	directionSprite.setScale({
+		cellSize.x / static_cast<float>(rect.size.x),
+		cellSize.y / static_cast<float>(rect.size.y) });
 
-		});
+	return renderData;
 }
 
 void WorldGridRender::DebugPathField(WorldGridData<glm::vec2>& _flowField) {

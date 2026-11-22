@@ -10,6 +10,7 @@
 #include <cstring>
 #include "ResourceManager.h"
 #include <nlohmann/json.hpp>
+#include <unordered_map>
 
 using json = nlohmann::json;
 
@@ -32,23 +33,41 @@ namespace ImGuiHelp {
 		return ImGui::DragFloat3(label, &vec.x, v_speed, v_min, v_max, format, flags);
 	}
 
-	template<typename Resource>
-	inline Instance<std::string, Resource> ResourceSelectFunction(const char* ImGuiTag, ResourceManager<Resource>& resourceManager) {
-		static int selectedValue = -1;
-		const std::vector<const char*>& charVec = resourceManager.getCharVec();
-		if (ImGui::Combo(ImGuiTag, &selectedValue, charVec.data(), charVec.size())) {
-			return resourceManager.getResource(std::string(charVec[selectedValue]));
-		}
-		return Instance<std::string, Resource>();
+	inline int ComboSelectIndex(const char* tag, const std::vector<const char*>& items) {
+		static std::map<std::string, int> selections;
+
+		auto [it, inserted] = selections.try_emplace(tag, -1);
+		int& value = it->second;
+
+		const int count = static_cast<int>(items.size());
+		if (value >= count) value = count - 1;
+
+		ImGui::Combo(tag, &value, items.data(), count);
+
+		return value;
+	}
+
+	inline const char* ComboSelect(const char* tag, const std::vector<const char*>& items) {
+		const int idx = ComboSelectIndex(tag, items);
+		return idx >= 0 ? items[idx] : nullptr;
+	}
+
+	inline const char* SelectFunction(const char* tag, const std::vector<const char*>& items) {
+		return ComboSelect(tag, items);
 	}
 
 	template<typename Type>
-	inline const char* FileSelectFunction(const char* ImGuiTag) {
-		static int selectedValue = -1;
+	inline const char* FileSelectFunction(const char* tag) {
+		auto charVec = FileHandler::getCharVec<Type>();
+		return ComboSelect(tag, *charVec);
+	}
 
-		std::shared_ptr<std::vector<const char*>> charVec = FileHandler::getCharVec<json>();
-		if (ImGui::Combo(ImGuiTag, &selectedValue, charVec->data(), charVec->size())) {}
-		return (selectedValue >= 0) ? (*charVec)[selectedValue] : nullptr;
+	template<typename Resource>
+	inline Instance<std::string, Resource> ResourceSelectFunction(const char* tag, ResourceManager<Resource>& resourceManager) {
+		const char* result = ComboSelect(tag, resourceManager.getCharVec());
+		return result
+			? resourceManager.getResource(std::string(result))
+			: Instance<std::string, Resource>();
 	}
 
 	struct Buffer256 { char data[256] = {}; };

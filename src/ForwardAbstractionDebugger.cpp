@@ -8,7 +8,7 @@ void ForwardAbstractionDebugger::onInit() {
 
 	m_navigationGrid = std::make_unique<NavigationManager>(0, 0, 10, 10, 1000, 1000);
 	m_navigationGrid->initGrid();
-	m_renderGrid = std::make_unique<WorldGridRender>(m_navigationGrid.get());
+	m_renderGrid = std::make_unique<WorldGridRender>(m_navigationGrid.get(), &m_textureManager);
 	m_renderGrid->initGrid();
 	m_pointManager = std::make_unique<ControlPointManager>(m_navigationGrid.get());
 	m_pointRender = std::make_unique<ControlPointRender>(m_pointManager.get());
@@ -38,6 +38,7 @@ void ForwardAbstractionDebugger::onUpdate(float _dt) {
 		switch (ImGuiMode) {
 		case ImGuiModes::GRIDCONTROL:	
 			m_renderGrid->toggleWorldLocationBlocked(worldPos);
+			resyncGrid(false);
 			break;
 		case ImGuiModes::POINTCONTROL:
 			if (const uint32_t* pointID = m_pointManager->AddControlPoint(worldPos))
@@ -55,7 +56,8 @@ void ForwardAbstractionDebugger::onUpdate(float _dt) {
 		}
 		switch (ImGuiMode) {
 		case ImGuiModes::POINTCONTROL: {
-				if (std::shared_ptr<ControlPointData> ptr = m_pointManager->getClosestControlPoint(worldPos).lock()) {
+				if (std::shared_ptr<ControlPointData> ptr = m_pointManager->getClosestControlPoint(worldPos, m_pointManager->getControlPointRadius()).lock()) {
+					if (&ptr->FlowField == selectedField) UpdateDebuggedField(true);
 					m_pointRender->deleteControlPoint(ptr->ID);
 					m_pointManager->deleteControlPoint(ptr->ID);
 				}
@@ -69,15 +71,21 @@ void ForwardAbstractionDebugger::onUpdate(float _dt) {
 	m_mouse->updatePosition();
 }
 void ForwardAbstractionDebugger::onRender(const sf::Transform& _viewMatrix) {
+	
 	m_renderGrid->render(*m_window, _viewMatrix);
-	m_mouse->render(*m_window);
+	m_pointRender->render(*m_window, _viewMatrix);
 
+	m_mouse->render(*m_window);
 }
 void ForwardAbstractionDebugger::onImGuiRender() {
 	ImGui::Text("FPS: %.1f", ImGui::GetIO().Framerate);
 
+	ImGui::RadioButton("Saving/Loading", reinterpret_cast<int*>(&ImGuiMode), static_cast<int>(ImGuiModes::FILEHANDLING));
+	ImGui::RadioButton("GridBuilding", reinterpret_cast<int*>(&ImGuiMode), static_cast<int>(ImGuiModes::GRIDCONTROL));
+	ImGui::RadioButton("PointBuilding", reinterpret_cast<int*>(&ImGuiMode), static_cast<int>(ImGuiModes::POINTCONTROL));
+
 	switch (ImGuiMode) {
-	case ImGuiModes::FILEHANDLING: {
+		case ImGuiModes::FILEHANDLING: {
 
 			Instance<std::string, json> jsonInstance;
 
@@ -86,8 +94,7 @@ void ForwardAbstractionDebugger::onImGuiRender() {
 				if (auto data = m_jsonManager.loadFile(std::string(fileString))) {
 					m_navigationGrid->from_json((*data)["NavigationData"]);
 					m_pointManager->from_json((*data)["PointData"]);
-					m_renderGrid->updateGridBlocked();
-					m_pointRender->syncControlPoints();
+					resyncGrid(false);
 				}
 			}
 
@@ -113,11 +120,51 @@ void ForwardAbstractionDebugger::onImGuiRender() {
 				input["NavigationData"] = m_navigationGrid->to_json();
 				input["PointData"] = m_pointManager->to_json();
 
-				m_jsonManager.saveFile(m_navigationGrid->to_json(), name, asBSON);
+				m_jsonManager.saveFile(input, name, asBSON);
+			}
+		}
+		break;
+		case ImGuiModes::POINTCONTROL: {
+			int pointIndex = -1;
+			std::string tag;
+			if (auto charVec = m_pointManager->getControlPointCharVec().lock()) {
+				pointIndex = ImGuiHelp::ComboSelectIndex("Control Point Select", *charVec);
+				if (pointIndex < 0) break;
+				tag = std::string((*charVec)[pointIndex]);
+			}
+			if (auto point = m_pointManager->getControlPoint(pointIndex).lock()) {
+				DebugFieldButton(tag.c_str(), &point->FlowField);
 			}
 		}
 		break;
 	}
 
 	
+}
+
+void ForwardAbstractionDebugger::resyncGrid(bool _regenFields) {
+	if(_regenFields) m_pointManager->updateControlPointFields();
+	m_pointRender->syncControlPoints();
+	UpdateDebuggedField(true);
+}
+
+void ForwardAbstractionDebugger::UpdateFields(bool stopDebugging) {
+	m_pointManager->updateControlPointFields();
+	UpdateDebuggedField(stopDebugging);
+}
+
+void ForwardAbstractionDebugger::UpdateDebuggedField(bool stopDebugging) {
+	if (stopDebugging) selectedField = nullptr;
+	if (!selectedField) m_renderGrid->ResetPathField();
+	else  m_renderGrid->DebugPathField(*selectedField);
+}
+void ForwardAbstractionDebugger::DebugFieldButton(const char* _tag, WorldGridData<glm::vec2>* _field) {
+	bool sameField = (selectedField && (selectedField == _field));
+	std::string  inputString = sameField
+		? ("Stop Debugging")
+		: ("Debug" + std::string(_tag));
+	if (ImGui::Button(inputString.c_str())) {
+		if(!sameField) selectedField = _field;
+		UpdateDebuggedField(sameField);
+	}
 }

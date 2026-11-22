@@ -21,6 +21,13 @@ const uint32_t* ControlPointManager::AddControlPoint(const glm::vec2& _worldPos)
 
 	if (!m_navigationManager->isLocationWithinGrid(_worldPos)) return nullptr;
 
+	float radiusSq = ControlPointRadius * ControlPointRadius * 4;
+
+	for (auto& POINT : controlPointData) {
+		glm::vec2 diff = POINT->location - _worldPos;
+		if (glm::dot(diff, diff) < radiusSq) return nullptr;
+	}
+
 	glm::uvec2 gridPos = WorldGridBase::getGridLocationFromWorld(_worldPos);
 
 	//If cell location blocked return false
@@ -96,10 +103,12 @@ std::weak_ptr<std::vector<const char*>> ControlPointManager::getControlPointChar
 
 		controlPointCharVec = std::make_shared<std::vector<const char*>>();
 		controlPointCharVec->clear();
+		stringVec.clear();
+		stringVec.reserve(controlPointData.size());
 		controlPointCharVec->reserve(controlPointData.size());
-		uint32_t i = 0;
-		for (auto& POINT : controlPointData) {
-			controlPointCharVec->push_back("ControlPoint: " + i);
+		for (size_t i = 0; i < controlPointData.size(); ++i) {
+			std::string& added = stringVec.emplace_back("Control Point: " + std::to_string(i));
+			controlPointCharVec->push_back(added.c_str());
 		}
 	}
 	return controlPointCharVec;
@@ -132,12 +141,12 @@ void ControlPointManager::from_json(const json& _json) {
 	for (const auto& item : _json) {
 
 		std::shared_ptr<ControlPointData> PointData = std::make_shared<ControlPointData>();
-		PointData->location = _json["Location"].get<glm::vec2>();
+		PointData->location = item["Location"].get<glm::vec2>();
 
-		PointData->gridPos = _json["GridPosition"].get<glm::uvec2>();
-		PointData->owningTeam = _json["OwningTeam"].get<uint32_t>();
-		PointData->capturingTeam = _json["capturingTeam"].get<uint32_t>();
-		PointData->captureTimer = _json["CaptureTimer"].get<uint32_t>();
+		PointData->gridPos = item["GridPosition"].get<glm::uvec2>();
+		PointData->owningTeam = item["OwningTeam"].get<uint32_t>();
+		PointData->capturingTeam = item["capturingTeam"].get<uint32_t>();
+		PointData->captureTimer = item["CaptureTimer"].get<uint32_t>();
 
 		PointData->ID = controlPointData.size();
 

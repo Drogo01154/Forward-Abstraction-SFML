@@ -26,6 +26,8 @@ public:
 
 	void render(sf::RenderWindow& window, const sf::Transform& _viewMatrix);
 
+	virtual RenderableData buildType(uint32_t _x, uint32_t _y) override;
+
 	void updateGridBlocked();
 	void setGridLocationBlocked(const glm::uvec2& _gridPos);
 	void setGridWorldLocationBlocked(const glm::vec2& _worldPos);
@@ -34,8 +36,6 @@ public:
 
 	void DebugPathField(WorldGridData<glm::vec2>& _flowField);
 	void ResetPathField();
-
-	virtual void initGrid() override;
 
 protected:
 	
