@@ -1,6 +1,6 @@
-#include "ControlPointRender.h"
-#include "ControlPointManager.h"
-#include "SFMLUtility.h"
+#include "SFML_Debugger/ControlPointRender.h"
+#include "Forward_Abstraction/ControlPointManager.h"
+#include "SFML_Debugger/SFMLUtility.h"
 
 ControlPointRender::ControlPointRender(ControlPointManager* _controlPointManager) : m_controlPointManager(_controlPointManager) {
 	controlPointRadius = m_controlPointManager->getControlPointRadius();

@@ -21,7 +21,7 @@ public:
 	}
 
 	void initGrid() {
-		if(!gridInitalised) return;
+		if(!gridDataSet || gridInitialised) return;
 		for (uint32_t x = 0; x < gridSize.x; ++x) {
 
 			grid.push_back(std::vector<CellType>());
@@ -29,6 +29,7 @@ public:
 				grid[x].push_back(buildType(x, y));
 			}
 		}
+		gridInitialised = true;
 	}
 
 	virtual void deleteGrid() {
@@ -36,6 +37,7 @@ public:
 			row.clear();
 		}
 		grid.clear();
+		gridInitialised = false;
 	}
 
 	WorldGridData() : WorldGridBase() {
@@ -83,7 +85,11 @@ public:
 			++x;
 		}
 	}
+
+	inline bool isGridInitialised() { return gridInitialised; }
 protected:
+
+	bool gridInitialised = false;
 
 	std::vector<std::vector<CellType>> grid;
 };

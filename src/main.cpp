@@ -1,5 +1,4 @@
-#include "ForwardAbstractionDebugger.h"
-
+#include "SFML_Debugger/ForwardAbstractionDebugger.h"
 int main() {
 
     WindowConfig cfg;

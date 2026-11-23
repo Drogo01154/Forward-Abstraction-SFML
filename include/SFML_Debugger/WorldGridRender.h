@@ -1,9 +1,9 @@
 #pragma once
-#include "WorldGridData.h"
+#include "Forward_Abstraction/WorldGridData.h"
 #include <SFML/Graphics.hpp>
 #include <memory>
-#include <ResourceManager.h>
-#include <NavigationManager.h>
+#include <Core/ResourceManager.h>
+#include <Forward_Abstraction/NavigationManager.h>
 #include <utility>
 
 using TextureInstance = Instance<std::string, sf::Texture>;
@@ -34,11 +34,12 @@ public:
 	void toggleGridLocationBlocked(const glm::uvec2& _gridPos);
 	void toggleWorldLocationBlocked(const glm::vec2& _worldPos);
 
-	void DebugPathField(WorldGridData<glm::vec2>& _flowField);
+	void DebugPathField(WorldGridData<Directions>& _flowField);
 	void ResetPathField();
 
 protected:
 	
+	void applyBlocked(RenderableData& _r, uint8_t& _c, bool _blocked);
 
 	NavigationManager* m_NavigationManager = nullptr;
 	TextureInstance directionTexture;
@@ -46,5 +47,7 @@ protected:
 	static constexpr sf::Color FREESQUARECOLOUR = sf::Color(200, 200, 200);
 	static constexpr sf::Color BLOCKEDSQUARECOLOUR = sf::Color(40, 40, 40);
 	static constexpr sf::Color SQUAREOUTLINECOLOUR = sf::Color(120, 120, 120);
+	static constexpr int DIRECTIONTILESIZE = 64;
+	static constexpr int DIRECTIONATLASCOLUMNS = 4;
 	
 };

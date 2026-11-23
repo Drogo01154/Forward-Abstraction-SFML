@@ -1,5 +1,5 @@
-#include "ForwardAbstractionDebugger.h"
-#include "ImGuiHelpers.h"
+#include "SFML_Debugger/ForwardAbstractionDebugger.h"
+#include "SFML_Framework/ImGuiHelpers.h"
 
 void ForwardAbstractionDebugger::onInit() {
 
@@ -144,8 +144,9 @@ void ForwardAbstractionDebugger::onImGuiRender() {
 
 void ForwardAbstractionDebugger::resyncGrid(bool _regenFields) {
 	if(_regenFields) m_pointManager->updateControlPointFields();
+	m_renderGrid->updateGridBlocked();
 	m_pointRender->syncControlPoints();
-	UpdateDebuggedField(true);
+	UpdateFields(false);
 }
 
 void ForwardAbstractionDebugger::UpdateFields(bool stopDebugging) {
@@ -158,7 +159,7 @@ void ForwardAbstractionDebugger::UpdateDebuggedField(bool stopDebugging) {
 	if (!selectedField) m_renderGrid->ResetPathField();
 	else  m_renderGrid->DebugPathField(*selectedField);
 }
-void ForwardAbstractionDebugger::DebugFieldButton(const char* _tag, WorldGridData<glm::vec2>* _field) {
+void ForwardAbstractionDebugger::DebugFieldButton(const char* _tag, WorldGridData<Directions>* _field) {
 	bool sameField = (selectedField && (selectedField == _field));
 	std::string  inputString = sameField
 		? ("Stop Debugging")

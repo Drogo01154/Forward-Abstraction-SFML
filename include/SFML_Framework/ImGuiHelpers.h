@@ -5,10 +5,10 @@
 #include <string>
 #include <unordered_map>
 #include <glm/glm.hpp>
-#include "Utility.h"
+#include "Forward_Abstraction/Utility.h"
 #include <string_view>
 #include <cstring>
-#include "ResourceManager.h"
+#include "Core/ResourceManager.h"
 #include <nlohmann/json.hpp>
 #include <unordered_map>
 

@@ -5,7 +5,7 @@
 #include <utility>
 #include "ValueSerialisation.h"
 
-enum Directions {
+enum Directions : uint8_t {
 	NORTH,
 	NORTH_EAST,
 	EAST,
@@ -14,10 +14,10 @@ enum Directions {
 	SOUTH_WEST,
 	WEST,
 	NORTH_WEST,
-	END
+	END // Also means no direction
 };
 
-using Path = std::vector<glm::uvec2>;
+using Path = std::vector<Directions>;
 
 using json = nlohmann::json;
 
@@ -30,7 +30,7 @@ public:
 
 	virtual uint8_t buildType(uint32_t _x, uint32_t _y) override;
 
-	void generateField(WorldGridData<glm::vec2>& _flowField, const glm::uvec2& _gridPos);
+	void generateField(WorldGridData<Directions>& _flowField, const glm::uvec2& _gridPos);
 
 	std::shared_ptr<Path> findAStarPath(const glm::uvec2& _startPos, const glm::uvec2& _endpos);
 
@@ -46,6 +46,10 @@ public:
 		return Directions::END;
 	}
 
+	inline static glm::vec2 directionToVec(Directions _dir) {
+		return directionUnitVecs[_dir];
+	}
+
 	void reset();
 
 	json to_json();
@@ -54,31 +58,35 @@ public:
 
 protected:
 
-	struct Step { glm::uvec2 pos; uint32_t cost; };
+	struct Step { 
+		glm::uvec2 pos; 
+		uint32_t cost; 
+		Directions dir;
+	};
 
 	template<class Function>
 	void forEachNeighbour(const glm::uvec2& _pos, Function&& _func) {
 		const glm::uvec2* gridSize = getGridSize();
+		if (!gridSize) return;
 		for (int i = 0; i < 8; i++) {
 			glm::ivec2 dir = directionVecs[i];
 			int nx = int(_pos.x) + dir.x, ny = int(_pos.y) + dir.y;
 			if (nx < 0 || ny < 0 || nx >= int(gridSize->x) || ny >= int(gridSize->y)) continue;
 			if (isBlocked(nx, ny)) continue;
 			bool diag = dir.x != 0 && dir.y != 0;
-			if (diag && (isBlocked({ _pos.x + dir.x, _pos.y }) || isBlocked(_pos.x, _pos.y + dir.y))) continue;
-			_func(Step{ { nx, ny }, diag ? 14u : 10u });
+			const int px = int(_pos.x), py = int(_pos.y);
+			if (diag && (isBlocked(nx, py) || isBlocked(px, ny))) continue;
+			_func(Step{ { uint32_t(nx), uint32_t(ny) }, diag ? 14u : 10u, static_cast<Directions>(i) });
 		}
 	}
 
+	inline static constexpr glm::ivec2 directionVecs[] = {
+		{0, -1}, {1, -1}, {1, 0}, {1, 1}, {0,1}, {-1, 1}, {-1, 0}, {-1,-1} 
+	};
 
-	static constexpr glm::ivec2 directionVecs[] = {
-		{0, -1}, //North 
-		{1, -1}, //North East 
-		{1, 0}, // East 
-		{1, 1},//South East 
-		{0,1},//South 
-		{-1, 1},//South West 
-		{-1, 0},//West 
-		{-1,-1}//North West 
+	inline static constexpr float D = 0.70710678f;
+	inline static constexpr glm::vec2 directionUnitVecs[9] = {
+		{ 0,-1 },{ D,-D },{ 1,0 },{ D,D },{ 0,1 },{ -D,D },{ -1,0 },{ -D,-D },
+		{ 0,0 }   // END
 	};
 };

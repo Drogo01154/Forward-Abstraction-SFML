@@ -1,8 +1,8 @@
 #pragma once
 
 #include <SFML/Graphics.hpp>
-#include "resourceManager.h"
-#include "Input.h"
+#include "Core/resourceManager.h"
+#include "SFML_Framework/Input.h"
 
 using TextureInstance = Instance<std::string, sf::Texture>;
 

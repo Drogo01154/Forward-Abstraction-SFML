@@ -1,6 +1,6 @@
-#include "NavigationManager.h"
+#include "Forward_Abstraction/NavigationManager.h"
 #include <queue>
-#include "ValueSerialisation.h"
+#include "Forward_Abstraction/ValueSerialisation.h"
 #include <iostream>
 
 NavigationManager::NavigationManager() : WorldGridData() {
@@ -16,7 +16,9 @@ uint8_t NavigationManager::buildType(uint32_t _x, uint32_t _y) {
 	return false;
 }
 
-void NavigationManager::generateField(WorldGridData<glm::vec2>& _flowField, const glm::uvec2& _targetGridPos) {
+void NavigationManager::generateField(WorldGridData<Directions>& _flowField, const glm::uvec2& _targetGridPos) {
+
+	if (!_flowField.isGridInitialised()) { _flowField.initGrid(); }
 
 	const glm::uvec2* gridSize = getGridSize();
 	if (!gridSize) return;
@@ -29,7 +31,7 @@ void NavigationManager::generateField(WorldGridData<glm::vec2>& _flowField, cons
 		};
 
 	std::vector<uint32_t> costs(uint32_t(gridWidth) * gridHeight, UINT32_MAX);
-	_flowField.runFunction([](glm::vec2& _dir, const glm::uvec2&) { _dir = { 0.f, 0.f }; });
+	_flowField.runFunction([](Directions& _dir, const glm::uvec2&) { _dir = Directions::END; });
 
 	using Entry = std::pair<uint32_t, uint32_t>;        // (cost, index)
 
@@ -58,20 +60,19 @@ void NavigationManager::generateField(WorldGridData<glm::vec2>& _flowField, cons
 		});
 	}
 
-	_flowField.runFunction([&](glm::vec2& _direction, const glm::uvec2& _gridPos) {
+	_flowField.runFunction([&](Directions& _direction, const glm::uvec2& _gridPos) {
+		_direction = Directions::END;
 		uint32_t best = costs[getFieldIndex(_gridPos)];
 		if (best == UINT32_MAX) return;
-		glm::ivec2 bestStep{ 0, 0 };
 		forEachNeighbour(_gridPos, [&](Step _step) {
 			uint32_t neighbourIndex = getFieldIndex(_step.pos);
 			uint32_t neighbourCost = costs[neighbourIndex];
 				
-
-			if (neighbourCost < best) { best = neighbourCost; bestStep = glm::ivec2(_step.pos) - glm::ivec2(_gridPos); }
-			});
-		if(bestStep != glm::ivec2(0)) {
-			_direction = glm::normalize(glm::vec2(bestStep));
-		}
+			if (neighbourCost < best) { 
+				best = neighbourCost; 
+				_direction = _step.dir; 
+			}
+		});
 	});
 }
 
@@ -102,7 +103,8 @@ std::shared_ptr<Path> NavigationManager::findAStarPath(const glm::uvec2& _startP
 	costs[startIndex] = 0;
 	open.push({ 0, heuristic(_startPos, _endpos) });
 
-	std::vector<uint32_t> parent(size_t(gridWidth) * gridHeight, UINT32_MAX);
+	std::vector<std::pair<uint32_t, Directions>> parent(
+		size_t(gridWidth) * gridHeight, { UINT32_MAX, Directions::END });
 
 	bool found = false;
 
@@ -125,16 +127,16 @@ std::shared_ptr<Path> NavigationManager::findAStarPath(const glm::uvec2& _startP
 
 			if (neighbourG < costs[neighbourIndex]) {
 				costs[neighbourIndex] = neighbourG;
-				parent[neighbourIndex] = index;
-				open.push({ neighbourG + heuristic(_step.pos, _endpos), neighbourIndex});
+				parent[neighbourIndex] = { index, _step.dir } ;
+				open.push({ heuristic(_startPos, _endpos), startIndex });
 			}
 			});
 	}
 
 	if (!found) return nullptr;
 	std::shared_ptr<Path> path = std::make_shared<Path>();
-	for (uint32_t i = getFieldIndex(_endpos); i != UINT32_MAX; i = parent[i])
-		path->push_back({ i % gridWidth, i / gridWidth });
+	for (uint32_t i = getFieldIndex(_endpos); parent[i].first != UINT32_MAX; i = parent[i].first)
+		path->push_back(parent[i].second);
 	std::reverse(path->begin(), path->end());
 	return path;
 }

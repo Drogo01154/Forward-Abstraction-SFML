@@ -1,5 +1,5 @@
-#include "ControlPointManager.h"
-#include "ValueSerialisation.h"
+#include "Forward_Abstraction/ControlPointManager.h"
+#include "Forward_Abstraction/ValueSerialisation.h"
 
 ControlPointManager::ControlPointManager(NavigationManager* _navigationManager) : m_navigationManager(_navigationManager) {
 
@@ -86,7 +86,7 @@ std::weak_ptr<ControlPointData> ControlPointManager::getClosestControlPoint(cons
 }
 
 
-const glm::vec2* ControlPointManager::getDirectionToControlPoint(uint32_t _pointID, const glm::vec2& _worldPos) {
+const Directions* ControlPointManager::getDirectionToControlPoint(uint32_t _pointID, const glm::vec2& _worldPos) {
 	if (!m_navigationManager->isLocationWithinGrid(_worldPos) || _pointID >= controlPointData.size()) return nullptr;
 
 	glm::uvec2 gridPos = WorldGridBase::getGridLocationFromWorld(_worldPos);

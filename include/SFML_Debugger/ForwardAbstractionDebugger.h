@@ -1,12 +1,12 @@
-#include "Application.h"
+#include "SFML_Framework/Application.h"
 #include <SFML/Graphics/CircleShape.hpp>
-#include "ControlPointManager.h"
+#include "Forward_Abstraction/ControlPointManager.h"
 #include "WorldGridRender.h"
 #include "Mouse.h"
-#include "SerialisationManager.h"
-#include "ControlPointManager.h"
+#include "Core/SerialisationManager.h"
+#include "Forward_Abstraction/ControlPointManager.h"
 #include "ControlPointRender.h"
-
+#include "SquadShape.h"
 enum class ImGuiModes {
     FILEHANDLING,
     GRIDCONTROL,
@@ -30,12 +30,12 @@ protected:
     std::unique_ptr<Mouse> m_mouse;
     SerialisationManager m_jsonManager;
 
-    WorldGridData<glm::vec2>* selectedField = nullptr;
+    WorldGridData<Directions>* selectedField = nullptr;
 
     ImGuiModes ImGuiMode;
 
     void UpdateFields(bool _stopDebugging);
     void UpdateDebuggedField(bool _stopDebugging);
-    void DebugFieldButton(const char* _tag, WorldGridData<glm::vec2>* _field);
+    void DebugFieldButton(const char* _tag, WorldGridData<Directions>* _field);
     void resyncGrid(bool _regenFields);
 };

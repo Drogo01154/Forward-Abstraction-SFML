@@ -9,7 +9,7 @@ struct ControlPointData {
 	uint32_t capturingTeam = -1;
 	uint32_t ID;
 	float captureTimer;
-	WorldGridData <glm::vec2> FlowField;
+	WorldGridData <Directions> FlowField;
 };
 
 class ControlPointManager {
@@ -34,7 +34,7 @@ class ControlPointManager {
 
 		void ControlPointsForEach(const std::function<void(ControlPointData*)>& _function);
 
-		const glm::vec2* getDirectionToControlPoint(uint32_t _pointID, const glm::vec2& _worldPos);
+		const Directions* getDirectionToControlPoint(uint32_t _pointID, const glm::vec2& _worldPos);
 
 		static void setCaptureDelay(float _delay) { captureDelay = _delay; }
 

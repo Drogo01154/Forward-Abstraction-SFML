@@ -1,8 +1,8 @@
-#include "Application.h"
-#include "SFMLUtility.h"
+#include "SFML_Framework/Application.h"
+#include "SFML_Debugger/SFMLUtility.h"
 #include <iostream>
 
-#include "ImGuiHelpers.h"
+#include "SFML_Framework/ImGuiHelpers.h"
 
 Application::Application(const WindowConfig& _cfg) 
     : m_textureManager({".png", ".jpg", ".jpeg", ".bmp", ".tga", ".gif", ".psd", ".hdr", "pic" ,"pnm"},
