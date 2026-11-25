@@ -91,25 +91,33 @@ void ForwardAbstractionDebugger::onImGuiRender() {
 	ImGui::RadioButton("GridBuilding", reinterpret_cast<int*>(&ImGuiMode), static_cast<int>(ImGuiModes::GRIDCONTROL));
 	ImGui::RadioButton("PointBuilding", reinterpret_cast<int*>(&ImGuiMode), static_cast<int>(ImGuiModes::POINTCONTROL));
 
+	ImGui::Separator();
+
 	switch (ImGuiMode) {
 		case ImGuiModes::GRIDCONTROL: {
 			if (!WorldGridBase::isGridDataSet()) break;
+
+			ImGui::Text("Resize Grid");
 
 			static glm::vec2 CellSize = *WorldGridBase::getCellSize();
 			static glm::uvec2 gridSize = *WorldGridBase::getGridSize();
 			static glm::vec2 startPos = *WorldGridBase::getStartPos();
 
-			std::cout << std::to_string(sizeof(glm::uint)) << "\n";
-			std::cout << std::to_string(sizeof(uint64_t)) << "\n";
-
 			ImGui::SliderFloat2("CellSize", &CellSize[0], 0.1f, 10000.f);
 			ImGuiHelp::SliderUnsignedN("GridSize", &gridSize[0], 2, 1, 10000);
 			ImGui::DragFloat2("StartPos", &startPos[0], 0.1f);
+
+			if (ImGui::Button("UpdateGrid")) {
+				m_pointManager->deleteAllControlPoints();
+				WorldGridBase::resizeAllGrids(CellSize, startPos, gridSize);
+				UpdateFields(true);
+			}
 
 		}
 		break;
 		case ImGuiModes::FILEHANDLING: {
 
+			ImGui::Text("Save/Load Level Data");
 			Instance<std::string, json> jsonInstance;
 
 			const char* fileString = ImGuiHelp::FileSelectFunction<json>("JSON Select Function");
@@ -148,6 +156,8 @@ void ForwardAbstractionDebugger::onImGuiRender() {
 		}
 		break;
 		case ImGuiModes::POINTCONTROL: {
+
+			ImGui::Text("Edit Control Points");
 			int pointIndex = -1;
 			std::string tag;
 			if (auto charVec = m_pointManager->getControlPointCharVec().lock()) {
@@ -166,10 +176,9 @@ void ForwardAbstractionDebugger::onImGuiRender() {
 }
 
 void ForwardAbstractionDebugger::resyncGrid(bool _regenFields) {
-	if(_regenFields) m_pointManager->updateControlPointFields();
+	UpdateFields(false);
 	m_renderGrid->updateGridBlocked();
 	m_pointRender->syncControlPoints();
-	UpdateFields(false);
 }
 
 void ForwardAbstractionDebugger::UpdateFields(bool stopDebugging) {

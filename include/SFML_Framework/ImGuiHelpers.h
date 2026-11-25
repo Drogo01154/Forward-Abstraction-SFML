@@ -82,7 +82,7 @@ namespace ImGuiHelp {
 		return buf;
 	}
 	
-	inline bool SliderUnsignedN(const char* label, glm::uint* v, int components, glm::uint v_min, glm::uint v_max, const char* format = "%.3f", ImGuiSliderFlags flags = 0) {
+	inline bool SliderUnsignedN(const char* label, glm::uint* v, int components, glm::uint v_min, glm::uint v_max, const char* format = "%u", ImGuiSliderFlags flags = 0) {
 		return ImGui::SliderScalarN(label, ImGuiDataType_U32, v, components, &v_min, &v_max, format, flags);
 	}
 	

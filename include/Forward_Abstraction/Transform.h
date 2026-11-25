@@ -5,8 +5,8 @@
 #include <glm/gtc/matrix_transform.hpp>
 #define GLM_ENABLE_EXPERIMENTAL
 #include <glm/gtx/matrix_transform_2d.hpp>
-#include <Utility.h>
-#include <MathHelpers.h>
+#include <Forward_Abstraction/Utility.h>
+#include <Forward_Abstraction/MathHelpers.h>
 
 struct Transform2D {
 	glm::vec2 position{ 0.f };
