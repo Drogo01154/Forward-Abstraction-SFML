@@ -40,6 +40,12 @@ struct FileType : public FileTypeBase {
 
 class FileHandler {
 public:
+
+	inline static void VerifyFolderExists(const std::string& _folder) {
+		if (std::filesystem::create_directory(_folder))
+			std::cout << "Created Directory at path " + _folder << "\n";
+	}
+
 	template<typename Type>
 	static inline bool addFileType(const ExtensionVec& _Extensions, const LoadFunction<Type>& _function) {
 		std::type_index key = getTypeKey<Type>();

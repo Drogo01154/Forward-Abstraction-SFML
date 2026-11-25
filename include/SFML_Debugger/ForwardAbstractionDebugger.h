@@ -4,7 +4,7 @@
 #include "WorldGridRender.h"
 #include "Mouse.h"
 #include "Core/SerialisationManager.h"
-#include "Forward_Abstraction/ControlPointManager.h"
+#include "Forward_Abstraction/SquadManager.h"
 #include "ControlPointRender.h"
 #include "SquadShape.h"
 enum class ImGuiModes {

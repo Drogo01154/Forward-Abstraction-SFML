@@ -2,6 +2,9 @@
 #include "SFML_Framework/ImGuiHelpers.h"
 
 void ForwardAbstractionDebugger::onInit() {
+	//Make sure folders exist
+	FileHandler::VerifyFolderExists("res/levelData/");
+
 
 	//Make sure anything loading files runs after this and anything that allocated a resource manager does so before
 	FileHandler::LocateFilesInFolder(L"./res");

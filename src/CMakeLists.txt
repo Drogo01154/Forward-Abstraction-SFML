@@ -6,7 +6,8 @@ add_executable(Forward_Abstraction_SFML
     ForwardAbstractionDebugger.cpp
     ControlPointManager.cpp
     ControlPointRender.cpp
- "Application.cpp" "ForwardAbstractionDebugger.cpp" "ControlPointManager.cpp")
+    SquadManager.cpp
+)
 
 add_custom_command(TARGET Forward_Abstraction_SFML POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_directory
