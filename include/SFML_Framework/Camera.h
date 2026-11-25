@@ -8,15 +8,16 @@
 
 class Camera2D {
 public:
-	Camera2D() : position({0.f, 0.f}), rotation(0.f), zoom(1.f), viewport({1920, 1080}), updated(true) {}
+	Camera2D() : position({ 0.f, 0.f }), rotation(0.f), zoom(1.f), viewport({ 1920, 1080 }), updated(true) {}
 	Camera2D(const glm::vec2& _position, float _rotation, float _zoom, const glm::vec2& _viewport)
-		: position(_position), rotation(_rotation), zoom(_zoom), viewport(_viewport), updated(true) {}
+		: position(_position), rotation(_rotation), zoom(_zoom), viewport(_viewport), updated(true) {
+	}
 
 	inline const bool getUpdated() { return updated; }
 	inline void setUpdated(bool _updated) { updated = _updated; }
 
 	inline void setViewport(const glm::vec2& _viewport) { viewport = _viewport; updated = true; }
-	
+
 	inline void setPosition(const glm::vec2& _position) { position = _position; updated = true; }
 	inline void setPosition(float _x, float _y) { position = { _x, _y }; updated = true; }
 
@@ -26,10 +27,15 @@ public:
 	inline void rotate(float _rotation) { rotation += _rotation;  updated = true; }
 	inline void rotateDegrees(float _rotation) { rotation += glm::radians(_rotation); updated = true; }
 	inline float asDegrees() { return glm::degrees(rotation); updated = true; }
-	inline void setMoveSpeed() { float moveSpeed; }
+	inline void setMoveSpeed(float _moveSpeed) { moveSpeed = _moveSpeed; }
+	inline void setZoomSpeed(float _zoomSpeed) { zoomSpeed = _zoomSpeed; }
 	inline float* getMoveSpeedPtr() { return &moveSpeed; }
+	inline float* getZoomSpeedPtr() { return &zoomSpeed; }
 	inline const float getMoveSpeed() { return moveSpeed; }
-
+	inline const float getZoomSpeed() { return zoomSpeed; }
+	inline float getZoom() { return zoom; }
+	inline void setZoom(float _zoom) { zoom = _zoom; }
+	inline void addZoom(float _delta) { zoom += _delta * zoomSpeed; }
 
 	inline void move(const glm::vec2& _dir) { position += _dir * moveSpeed; updated = true; }
 	inline void move(float _x, float _y) { position += glm::vec2(_x, _y) * moveSpeed; updated = true; }
@@ -72,6 +78,7 @@ protected:
 	glm::vec2 viewport;
 
 	float moveSpeed = 1000.f;
+	float zoomSpeed = 1.f;
 
 	bool updated;
 };

@@ -12,6 +12,7 @@ private:
 		sf::Vector2i pos;
 		bool clickDown[5]{ false };
 		bool clickPressed[5]{ false };
+		float wheelDelta = 0.f;
 	};
 public:
 	Input() {
@@ -22,6 +23,7 @@ public:
 	inline void update() {
 		std::fill(std::begin(mouse.clickPressed), std::end(mouse.clickPressed), false);
 		std::fill(std::begin(pressedKeys), std::end(pressedKeys), false);
+		mouse.wheelDelta = 0.f;
 	}
 
 	//Functions for setting key as pressed, released and checking current state. 
@@ -66,6 +68,10 @@ public:
 		mouse.pos = pos;
 	}
 
+	inline void setMouseWheelDelta(float delta) {
+		mouse.wheelDelta = delta;
+	}
+
 	inline const sf::Vector2i& getMousePos() {
 		return mouse.pos;
 	}
@@ -76,6 +82,10 @@ public:
 
 	inline int getMouseY() {
 		return mouse.pos.y;
+	}
+
+	inline float getMouseWheelDelta() {
+		return mouse.wheelDelta;
 	}
 
 	inline void setMouseButtonDown(sf::Mouse::Button button) {

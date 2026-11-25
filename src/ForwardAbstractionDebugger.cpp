@@ -22,15 +22,21 @@ void ForwardAbstractionDebugger::onInit() {
 	ImGuiMode = ImGuiModes::GRIDCONTROL;
 }
 void ForwardAbstractionDebugger::onUpdate(float _dt) {
-	glm::vec2 dir = { 0,0 };
-	if (m_input.isKeyDown(sf::Keyboard::Key::W))
-		dir.y -= _dt;
-	if (m_input.isKeyDown(sf::Keyboard::Key::S))
-		dir.y += _dt;
-	if (m_input.isKeyDown(sf::Keyboard::Key::A))
-		dir.x -= _dt;
-	if (m_input.isKeyDown(sf::Keyboard::Key::D))
-		dir.x += _dt;
+	if (Camera2D* camera = m_cameras.getSelectedCamera()) {
+		glm::vec2 dir = { 0,0 };
+		if (m_input.isKeyDown(sf::Keyboard::Key::W))
+			dir.y -= _dt;
+		if (m_input.isKeyDown(sf::Keyboard::Key::S))
+			dir.y += _dt;
+		if (m_input.isKeyDown(sf::Keyboard::Key::A))
+			dir.x -= _dt;
+		if (m_input.isKeyDown(sf::Keyboard::Key::D))
+			dir.x += _dt;
+
+		camera->move(dir);
+		camera->addZoom(m_input.getMouseWheelDelta() * _dt);
+	}
+	
 
 	if (m_input.isMouseButtonPressed(sf::Mouse::Button::Left)) {
 		sf::Vector2i mousePos = m_input.getMousePos();
@@ -68,8 +74,6 @@ void ForwardAbstractionDebugger::onUpdate(float _dt) {
 			break;
 		}
 	}
-
-	m_cameras.getSelectedCamera()->move(dir);
 
 	m_mouse->updatePosition();
 }

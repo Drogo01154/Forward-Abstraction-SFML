@@ -12,9 +12,9 @@ public:
 
 	const glm::mat3& getViewMatrix() { return viewMatrix; }
 
-	const CameraPtr& getSelectedCamera() { 
+	Camera2D* getSelectedCamera() {
 		return (cameras.size() > 0 && selectedCamera < cameras.size())
-			? cameras[selectedCamera]
+			? cameras[selectedCamera].get()
 			: nullptr;
 	}
 

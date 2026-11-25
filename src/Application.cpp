@@ -109,6 +109,9 @@ void Application::onEventProcess() {
         else if (const auto* e = event->getIf<sf::Event::MouseButtonReleased>()) {
             m_input.setMouseButtonUp(e->button);
         }
+        else if (const auto* e = event->getIf<sf::Event::MouseWheelScrolled>()) {
+            m_input.setMouseWheelDelta(e->delta);
+        }
     }
 
     while (const std::optional event = m_ImGuiWindow->pollEvent()) {
