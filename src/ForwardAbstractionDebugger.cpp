@@ -92,6 +92,22 @@ void ForwardAbstractionDebugger::onImGuiRender() {
 	ImGui::RadioButton("PointBuilding", reinterpret_cast<int*>(&ImGuiMode), static_cast<int>(ImGuiModes::POINTCONTROL));
 
 	switch (ImGuiMode) {
+		case ImGuiModes::GRIDCONTROL: {
+			if (!WorldGridBase::isGridDataSet()) break;
+
+			static glm::vec2 CellSize = *WorldGridBase::getCellSize();
+			static glm::uvec2 gridSize = *WorldGridBase::getGridSize();
+			static glm::vec2 startPos = *WorldGridBase::getStartPos();
+
+			std::cout << std::to_string(sizeof(glm::uint)) << "\n";
+			std::cout << std::to_string(sizeof(uint64_t)) << "\n";
+
+			ImGui::SliderFloat2("CellSize", &CellSize[0], 0.1f, 10000.f);
+			ImGuiHelp::SliderUnsignedN("GridSize", &gridSize[0], 2, 1, 10000);
+			ImGui::DragFloat2("StartPos", &startPos[0], 0.1f);
+
+		}
+		break;
 		case ImGuiModes::FILEHANDLING: {
 
 			Instance<std::string, json> jsonInstance;
