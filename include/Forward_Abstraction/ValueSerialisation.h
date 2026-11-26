@@ -31,7 +31,6 @@ namespace nlohmann
 		}
 	};
 
-
 	// glm quaternion serialization
 	template <typename T, glm::qualifier P>
 	struct adl_serializer<glm::qua<T, P>> {

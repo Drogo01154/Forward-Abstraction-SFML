@@ -79,7 +79,49 @@ void SquadManager::resetStates(bool _resize) {
 }
 
 void SquadManager::copyTeamStates(std::vector<std::shared_ptr<TeamState>>& _statesCopy) {
-	_statesCopy.resize(teamsStates.size()
+	_statesCopy.resize(teamsStates.size());
+
+	std::transform(_statesCopy.begin(), _statesCopy.end(), teamsStates.begin(), [](auto val) {
+		std::shared_ptr<teamsState>
+
+		return std::make_uni
+		})
+
+	auto newStateIt = _statesCopy.begin();
+	for (auto& teamState : teamsStates) {
+		*newStateIt = std::make_shared<TeamState>();
+		TeamState* newState = newStateIt->get();
+		newState->teamData = teamState->teamData;
+
+		
+		
+
+		const std::vector<std::shared_ptr<SquadState>>& squadStates = teamState->squadStates;
+		std::vector<std::shared_ptr<SquadState>>& newSquadStates = newState->squadStates;
+
+		newSquadStates.resize(squadStates.size());
+		auto newSquadIt = newSquadStates.begin();
+		for(auto& squadState : squadStates) {
+			*newSquadIt = std::make_shared<SquadState>();
+			SquadState* newSquadState = newSquadIt->get();
+			newSquadState->chosenAction = squadState->chosenAction;
+			newSquadState->currentHP = squadState->currentHP;
+			newSquadState->currentLocation = squadState->currentLocation;
+			newSquadState->dead = squadState->dead;
+
+			newSquadState->doableActions.resize(static_cast<uint8_t>(squadActions::UNASSIGNED), false);
+			newSquadState->squadData = squadState->squadData;
+			newSquadState->targetSquad = squadState->targetSquad;
+			newSquadState->targetTeam = squadState->
+
+			++newSquadIt;
+		}
+		teamState->
+		newStateIt
+		newStateIt->get()
+
+		newStateIt++;
+	}
 	/*
 	_resize = _resize || teamsStates.size() != teamsData.size();
 	if (_resize) {
@@ -124,7 +166,7 @@ void SquadManager::copyTeamStates(std::vector<std::shared_ptr<TeamState>>& _stat
 }
 
 json SquadManager::to_json() {
-
+	return json();
 }
 
 void SquadManager::from_json(const json& _json) {

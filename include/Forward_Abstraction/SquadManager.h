@@ -27,6 +27,7 @@ struct SquadData {
     float damagePerFrame = 5.f;
     glm::vec2 location = { 0.f, 0.f };
     TeamData* team = nullptr;
+    NLOHMANN_DEFINE_TYPE_INTRUSIVE(SquadData, attackRadius, engagementRadius, maxHP, damagePerFrame);
 };
 
 enum squadActions : uint8_t {
@@ -38,6 +39,22 @@ struct TeamData {
     uint8_t    teamID;
     TeamColours colour;
     std::vector<std::shared_ptr<SquadData>> squads;
+
+    inline json to_json() {
+        json j;
+        json& arr = j["Squads"];
+        arr = nlohmann::json::array();
+        for (auto& it : squads) {
+            arr.push_back(*it);
+        }
+        j["colour"] = colour;
+        j["teamID"] = teamID;
+        return j;
+    }
+    
+    inline void from_json(const json& _j) {
+
+    }
 };
 
 //Saves a state of a squad for the current genome
@@ -54,6 +71,7 @@ struct SquadState {
 
 //Tracks state of current teams, which squads still alive
 struct TeamState {
+    TeamState(const TeamState& _state)
     std::vector<std::shared_ptr<SquadState>> squadStates;
     const TeamData* teamData = nullptr;
 };
