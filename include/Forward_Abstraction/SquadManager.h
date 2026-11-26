@@ -2,23 +2,45 @@
 #include <vector>
 #include <SFML/Graphics.hpp>
 
+// Data that stays the same across genomes per squad - only set once on squad initialisation
 struct SquadData {
-	float AttackRadius;
-	float EngagementRadius;
-	float TotalHP;
-	float MaxTotalHp = 100.f;
-	float DamagePerFrame = 10;
-
-    SquadData* TargetSquad;
+    float attackRadius = 100.f;
+    float engagementRadius = 300.f;
+    float maxHP = 500.f;
+    float damagePerFrame = 5.f;
 };
+
+enum squadActions : uint8_t {
+
+};
+
+//Stores team data : only updated outside of genomes
+struct TeamData {
+    uint32_t    teamID;
+    TeamColours colour;
+    std::vector<SquadData> squads;
+};
+
+//Tracks state of current teams, which squads still alive
+struct TeamState {
+    std::vector<SquadState> squads;
+    TeamData* 
+};
+
+//Saves a state of a squad for the current genome
+struct SquadState {
+    float currentHP = 0.f;
+    int   targetTeam = -1;   // IDs/indices, not pointers
+    int   targetSquad = -1;
+    SquadData* squadData = nullptr;
+};
+
+
 
 class NavigationManager;
 class ControlPointManager;
 
-
-using SquadDataSet = std::vector<std::vector<std::shared_ptr<SquadData>>>;
-
-enum class Teams : uint8_t {
+enum class TeamColours : uint8_t {
     RED,
     BLUE,
     GREEN,
@@ -32,6 +54,11 @@ enum class Teams : uint8_t {
 class SquadManager {
 public:
     SquadManager(NavigationManager* _NavigationManager, ControlPointManager* _ControlPointManager);
+
+    uint32_t addTeam(TeamColours _colour);
+    void addSquad(uint32_t _teamID, float _attackRadius = 100.f, float EngagementRadius = 300.f, float TotalHP = 500.f, float DamagePerFrame = 5.f);
+
+
 
 protected:
     static constexpr std::array<sf::Color, 8> TeamColors = {
