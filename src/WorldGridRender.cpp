@@ -47,8 +47,8 @@ void WorldGridRender::DebugPathField(WorldGridData<Directions>& _flowField) {
 				int selectedDir = static_cast<int>(*dir);
 				_renderData.directionSprite.setTextureRect(
 					sf::IntRect({
-						(*dir % DIRECTIONATLASCOLUMNS) * DIRECTIONTILESIZE, 
-						(*dir / DIRECTIONATLASCOLUMNS) * DIRECTIONTILESIZE }, 
+						(selectedDir % DIRECTIONATLASCOLUMNS) * DIRECTIONTILESIZE,
+						(selectedDir / DIRECTIONATLASCOLUMNS) * DIRECTIONTILESIZE },
 						{ DIRECTIONTILESIZE, DIRECTIONTILESIZE }));
 				return;
 			}

@@ -155,3 +155,33 @@ void ControlPointManager::from_json(const json& _json) {
 		controlPointData.push_back(PointData);
 	}
 }
+
+bool ControlPointManager::sortPointsByDistance(const glm::vec2& _worldPos) {
+	size_t dataSize = controlPointData.size();
+	if (dataSize == 0) return false;
+
+	if (sortedList.size() != dataSize) {
+		sortedList.clear();
+		sortedList.resize(dataSize);
+	}
+
+	auto sortIt = sortedList.begin();
+	for (auto& it : controlPointData) {
+		sortIt->second = it.get();
+		glm::vec2 dis = _worldPos - it->location;
+		sortIt->first = dis.x * dis.x + dis.y * dis.y;
+		++sortIt;
+	}
+
+	std::sort(sortedList.begin(), sortedList.end(), [](const std::pair<float, ControlPointData*>& a, const std::pair<float, ControlPointData*>& b)
+		{
+			return a.first < b.first;
+		});
+	return true;
+}
+ControlPointData* ControlPointManager::getClosestPoint(const glm::vec2& _worldPos) {
+	return sortPointsByDistance(_worldPos) ? sortedList.front().second : nullptr;
+}
+ControlPointData* ControlPointManager::getFurthestPoint(const glm::vec2& _worldPos) {
+	return sortPointsByDistance(_worldPos) ? sortedList.back().second : nullptr;
+}

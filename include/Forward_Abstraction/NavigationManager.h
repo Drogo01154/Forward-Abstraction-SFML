@@ -5,7 +5,7 @@
 #include <utility>
 #include "ValueSerialisation.h"
 
-enum Directions : uint8_t {
+enum  Directions : uint8_t {
 	NORTH,
 	NORTH_EAST,
 	EAST,
@@ -47,7 +47,7 @@ public:
 	}
 
 	inline static glm::vec2 directionToVec(Directions _dir) {
-		return directionUnitVecs[_dir];
+		return directionUnitVecs[static_cast<uint32_t>(_dir)];
 	}
 
 	void reset();

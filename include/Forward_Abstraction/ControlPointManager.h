@@ -38,6 +38,10 @@ class ControlPointManager {
 
 		static void setCaptureDelay(float _delay) { captureDelay = _delay; }
 
+		bool sortPointsByDistance(const glm::vec2& _worldPos);
+		ControlPointData* getClosestPoint(const glm::vec2& _worldPos);
+		ControlPointData* getFurthestPoint(const glm::vec2& _worldPos);
+
 		void setControlPointRadius(float _radius) { ControlPointRadius = _radius; }
 		float getControlPointRadius() { return ControlPointRadius; }
 
@@ -52,6 +56,7 @@ class ControlPointManager {
 		static inline float ControlPointRadius = 200.f;
 
 		std::vector<std::shared_ptr<ControlPointData>> controlPointData;
+		std::vector<std::pair<float, ControlPointData*>> sortedList;
 		std::shared_ptr<std::vector<const char*>> controlPointCharVec = nullptr;
 		std::vector<std::string> stringVec;
 };
