@@ -21,10 +21,12 @@ struct TeamData;
 
 // Data that stays the same across genomes per squad - only set once on squad initialisation
 struct SquadData {
-    float attackRadius = 100.f;
-    float engagementRadius = 300.f;
-    float maxHP = 500.f;
-    float damagePerFrame = 5.f;
+	SquadData(const glm::vec2& _location = {0.f, 0.f}, TeamData* _team = nullptr, float _attackRadius = 100.f, float _engagementRadius = 300.f, float _maxHP = 500.f, float _damagePerFrame = 5.f)
+		: location(_location), team(_team), attackRadius(_attackRadius), engagementRadius(_engagementRadius), maxHP(_maxHP), damagePerFrame(_damagePerFrame) {}
+    float attackRadius;
+    float engagementRadius;
+    float maxHP;
+    float damagePerFrame;
     glm::vec2 location = { 0.f, 0.f };
     TeamData* team = nullptr;
     NLOHMANN_DEFINE_TYPE_INTRUSIVE(SquadData, attackRadius, engagementRadius, maxHP, damagePerFrame);
@@ -53,32 +55,71 @@ struct TeamData {
     }
     
     inline void from_json(const json& _j) {
-
+        colour = _j["colour"].get<TeamColours>();
+        teamID = _j["teamID"].get<uint8_t>();
+        
+        const json& arr = _j["Squads"];
+        squads.resize(arr.size());
+        for (const json& it : arr) {
+            std::shared_ptr<SquadData> data = std::make_shared<SquadData>(it.get<SquadData>());
+			data->team = this;
+            squads.emplace_back(data);
+        }
     }
 };
 
 //Saves a state of a squad for the current genome
 struct SquadState {
+	SquadState(const glm::vec2& _currentLocation = {0.f, 0.f}, const SquadData* squadData = nullptr, float _currentHP = 0.f, int8_t _targetTeam = -1, int32_t _targetSquad = -1) 
+        
+    : currentHP(_currentHP), targetTeam(_targetTeam), targetSquad(_targetSquad), squadData(squadData), currentLocation(_currentLocation)        {
+        chosenAction = squadActions::UNASSIGNED;
+        doableActions.resize(static_cast<uint32_t>(squadActions::UNASSIGNED), false);
+		dead = false;
+        targetSquad = -1;
+        targetTeam = -1;
+    }
     float currentHP = 0.f;
     int8_t   targetTeam = -1;   // IDs/indices, not pointers
     int32_t   targetSquad = -1;
-    const SquadData* squadData = nullptr;
-    squadActions chosenAction = squadActions::UNASSIGNED;
+    const SquadData* squadData;
+    squadActions chosenAction;
     std::vector<bool> doableActions;
     glm::vec2 currentLocation;
-    bool dead = false;
+    bool dead;
+    NLOHMANN_DEFINE_TYPE_INTRUSIVE(SquadState, currentHP, targetTeam, targetSquad, chosenAction, doableActions, currentLocation, dead);
 };
 
 //Tracks state of current teams, which squads still alive
 struct TeamState {
-    TeamState(const TeamState& _state)
+    //TeamState(const TeamState& _state);
     std::vector<std::shared_ptr<SquadState>> squadStates;
     const TeamData* teamData = nullptr;
+
+    inline json to_json() {
+        json j = nlohmann::json::array();
+        for (auto& it : squadStates) {
+            j.push_back(*it);
+        }
+        return j;
+    }
+
+    inline void from_json(const json& _j) {
+        squadStates.resize(_j.size());
+		for (auto& it : _j) {
+			std::shared_ptr<SquadState> newSquadState = std::make_shared<SquadState>(it.get<SquadState>());
+		}
+    }
+
+	inline void updateTeamData(const TeamData* _teamData) {
+		teamData = _teamData;
+		auto squadIt = teamData->squads.begin();
+		for (auto& it : squadStates) {
+			it->squadData = squadIt->get();
+			++squadIt;
+		}
+	}
 };
-
-
-
-
 
 class NavigationManager;
 class ControlPointManager;

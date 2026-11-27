@@ -80,7 +80,7 @@ void SquadManager::resetStates(bool _resize) {
 
 void SquadManager::copyTeamStates(std::vector<std::shared_ptr<TeamState>>& _statesCopy) {
 	_statesCopy.resize(teamsStates.size());
-
+	/*
 	std::transform(_statesCopy.begin(), _statesCopy.end(), teamsStates.begin(), [](auto val) {
 		std::shared_ptr<teamsState>
 
