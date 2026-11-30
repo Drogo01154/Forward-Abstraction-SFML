@@ -91,8 +91,9 @@ void ForwardAbstractionDebugger::onImGuiRender() {
 	ImGui::Text("FPS: %.1f", ImGui::GetIO().Framerate);
 
 	ImGui::RadioButton("Saving/Loading", reinterpret_cast<int*>(&ImGuiMode), static_cast<int>(ImGuiModes::FILEHANDLING));
-	ImGui::RadioButton("GridBuilding", reinterpret_cast<int*>(&ImGuiMode), static_cast<int>(ImGuiModes::GRIDCONTROL));
-	ImGui::RadioButton("PointBuilding", reinterpret_cast<int*>(&ImGuiMode), static_cast<int>(ImGuiModes::POINTCONTROL));
+	ImGui::RadioButton("Grid Building", reinterpret_cast<int*>(&ImGuiMode), static_cast<int>(ImGuiModes::GRIDCONTROL));
+	ImGui::RadioButton("Point Building", reinterpret_cast<int*>(&ImGuiMode), static_cast<int>(ImGuiModes::POINTCONTROL));
+	ImGui::RadioButton("Squad Building", reinterpret_cast<int*>(&ImGuiMode), static_cast<int>(ImGuiModes::SQUADCONTROL));
 
 	ImGui::Separator();
 
@@ -168,11 +169,27 @@ void ForwardAbstractionDebugger::onImGuiRender() {
 				if (pointIndex < 0) break;
 				tag = std::string((*charVec)[pointIndex]);
 			}
+			if (pointIndex < 0) break;
 			if (auto point = m_pointManager->getControlPoint(pointIndex).lock()) {
 				DebugFieldButton(tag.c_str(), &point->FlowField);
 			}
 		}
 		break;
+		case ImGuiModes::SQUADCONTROL: {
+			ImGui::Text("Edit Squads");
+
+			int squadIndex = -1;
+			std::string tag;
+			if (auto charVec = m_squadManager->getTeamCharVec().lock()) {
+				squadIndex = ImGuiHelp::ComboSelectIndex("Squad Select", *charVec);
+				if (squadIndex < 0) break;
+				tag = std::string((*charVec)[squadIndex]);
+			}
+			if (auto squad = m_squadManager->getSquad(squadIndex).lock()) {
+				DebugFieldButton(tag.c_str(), &squad->FlowField);
+			}
+			*/
+		}
 	}
 
 	

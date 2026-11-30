@@ -33,7 +33,8 @@ struct SquadData {
 	bool sizeDecreaseWithHealth = true;
     glm::vec2 location = { 0.f, 0.f };
     TeamData* team = nullptr;
-    NLOHMANN_DEFINE_TYPE_INTRUSIVE(SquadData, attackRadius, engagementRadius, maxHP, damagePerFrame, sizeDecreaseWithHealth);
+	std::string squadName;
+    NLOHMANN_DEFINE_TYPE_INTRUSIVE(SquadData, attackRadius, engagementRadius, maxHP, damagePerFrame, sizeDecreaseWithHealth, squadName);
 };
 
 enum squadActions : uint8_t {
@@ -45,6 +46,8 @@ struct TeamData {
     uint8_t    teamID;
     TeamColours colour;
     std::vector<std::shared_ptr<SquadData>> squads;
+    std::shared_ptr<std::vector<const char*>> charVec = nullptr;
+	std::string teamName;
 };
 
 //Saves a state of a squad for the current genome
@@ -111,6 +114,30 @@ public:
     void resetStates(bool _resize = false);
     void copyTeamStates(std::vector<std::shared_ptr<TeamState>>& _states);
 
+	std::vector<const char*>* getTeamCharVec() {
+		if (!charVec) {
+			charVec = std::make_shared<std::vector<const char*>>();
+			charVec->reserve(teamsData.size());
+			for (auto& it : teamsData) {
+				charVec->push_back(it->teamName.c_str());
+			}
+		}
+		return charVec.get();
+	}
+
+	std::vector<const char*>* getSquadCharVec(uint8_t _teamID) {
+		if (_teamID >= teamsData.size()) return nullptr;
+		std::shared_ptr<TeamData> team = teamsData[_teamID];
+		if (!team->charVec) {
+			team->charVec = std::make_shared<std::vector<const char*>>();
+			team->charVec->reserve(team->squads.size());
+			for (auto& it : team->squads) {
+				team->charVec->push_back(it->squadName.c_str());
+			}
+		}
+		return team->charVec.get();
+	}
+
     inline const uint8_t* getTeamIDFromColour(TeamColours _colour) {
         auto it = coloursToTeams.find(static_cast<uint8_t>(_colour));
         return (it != coloursToTeams.end())
@@ -124,6 +151,10 @@ public:
     inline const sf::Color* getTeamsColour(uint8_t _team) {
         if (_team >= teamsData.size()) return nullptr;
     }
+
+	inline static const std::string& getTeamName(TeamColours _colour) {
+		return std::string(TeamColorNames[static_cast<uint8_t>(_colour)]);
+	}
 
     json to_json();
 
@@ -143,10 +174,29 @@ protected:
         sf::Color(240,  50, 230),  // Magenta
     };
 
+    static constexpr std::array<std::string_view, 8> TeamColorNames = {
+        "Red",
+        "Blue",
+        "Green",
+        "Yellow",
+        "Orange",
+        "Purple",
+        "Cyan",
+        "Magenta"
+    };
+
     NavigationManager* m_NavigationManager = nullptr;
     ControlPointManager* m_ControlPointManager = nullptr;
 
     std::unordered_map<uint8_t, uint8_t> coloursToTeams;
     std::vector<std::shared_ptr<TeamData>> teamsData;
     std::vector<std::shared_ptr<TeamState>> teamsStates;
+
+    struct teamNameData {
+        std::string teamName;
+		std::vector<std::string> squadNames;
+		std::vector<const char*>* squadnamePtrs;
+    };
+
+    std::shared_ptr<std::vector<const char*>> charVec = nullptr;
 };

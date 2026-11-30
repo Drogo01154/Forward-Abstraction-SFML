@@ -9,11 +9,13 @@ void to_json(json& _j, const TeamData& _data) {
 	}
 	_j["colour"] = _data.colour;
 	_j["teamID"] = _data.teamID;
+	_j["teamName"] = _data.teamName;
 }
 
 void from_json(const json& _j, TeamData& _data) {
 	_data.colour = _j["colour"].get<TeamColours>();
 	_data.teamID = _j["teamID"].get<uint8_t>();
+	_data.teamName = _j["teamName"].get<std::string>();
 
 	const json& arr = _j["Squads"];
 	std::vector<std::shared_ptr<SquadData>>& outSquads = _data.squads;
@@ -53,6 +55,7 @@ void SquadManager::addTeams(const TeamColours* _colours, uint8_t _size) {
 		std::shared_ptr<TeamData>& newTeam = teamsData.emplace_back(std::make_shared<TeamData>());
 		newTeam->colour = _colours[i];
 		newTeam->teamID = i;
+		newTeam->teamName = getTeamName(newTeam->colour);
 		coloursToTeams[static_cast<uint8_t>(newTeam->colour)] = i;
 	}
 }
@@ -160,7 +163,7 @@ void SquadManager::from_json(const json& _json) {
 	const json& outData = _json["TeamsData"];
 
 	for (const json& jData : outData) {
-		teamsData.push_back(std::make_shared<TeamData>(jData.get<TeamData>()));
+		auto newTeam = teamsData.emplace_back(std::make_shared<TeamData>(jData.get<TeamData>()));
 	}
 
 	const json& outStates = _json["TeamsStates"];

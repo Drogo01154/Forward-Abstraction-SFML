@@ -11,7 +11,8 @@
 enum class ImGuiModes {
     FILEHANDLING,
     GRIDCONTROL,
-    POINTCONTROL
+    POINTCONTROL,
+	SQUADCONTROL
 };
 
 class ForwardAbstractionDebugger : public Application {
