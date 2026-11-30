@@ -3,6 +3,7 @@
 #include <unordered_map>
 #include <glm/glm.hpp>
 #include <nlohmann/json.hpp>
+#include <functional>
 
 using json = nlohmann::json;
 
@@ -41,31 +42,6 @@ struct TeamData {
     uint8_t    teamID;
     TeamColours colour;
     std::vector<std::shared_ptr<SquadData>> squads;
-
-    inline json to_json() {
-        json j;
-        json& arr = j["Squads"];
-        arr = nlohmann::json::array();
-        for (auto& it : squads) {
-            arr.push_back(*it);
-        }
-        j["colour"] = colour;
-        j["teamID"] = teamID;
-        return j;
-    }
-    
-    inline void from_json(const json& _j) {
-        colour = _j["colour"].get<TeamColours>();
-        teamID = _j["teamID"].get<uint8_t>();
-        
-        const json& arr = _j["Squads"];
-        squads.resize(arr.size());
-        for (const json& it : arr) {
-            std::shared_ptr<SquadData> data = std::make_shared<SquadData>(it.get<SquadData>());
-			data->team = this;
-            squads.emplace_back(data);
-        }
-    }
 };
 
 //Saves a state of a squad for the current genome
@@ -96,19 +72,16 @@ struct TeamState {
     std::vector<std::shared_ptr<SquadState>> squadStates;
     const TeamData* teamData = nullptr;
 
-    inline json to_json() {
-        json j = nlohmann::json::array();
-        for (auto& it : squadStates) {
-            j.push_back(*it);
-        }
-        return j;
-    }
+    TeamState() = default;
 
-    inline void from_json(const json& _j) {
-        squadStates.resize(_j.size());
-		for (auto& it : _j) {
-			std::shared_ptr<SquadState> newSquadState = std::make_shared<SquadState>(it.get<SquadState>());
-		}
+    TeamState(const TeamState& _teamState) {
+        teamData = _teamState.teamData;
+        const std::vector<std::shared_ptr<SquadState>>& inStates = _teamState.squadStates;
+
+        squadStates.resize(inStates.size());
+        std::transform(inStates.begin(), inStates.begin(), squadStates.begin(), [](std::shared_ptr<SquadState> state) {
+            return std::make_shared<SquadState>(SquadState(*state));
+        });
     }
 
 	inline void updateTeamData(const TeamData* _teamData) {
@@ -149,6 +122,8 @@ public:
     }
 
     json to_json();
+
+    void forEachSquadState(const std::function<void(TeamState*)>&);
 
     void from_json(const json& _json);
 

@@ -7,6 +7,7 @@ add_executable(Forward_Abstraction_SFML
     ControlPointManager.cpp
     ControlPointRender.cpp
     SquadManager.cpp
+    SquadRenderer.cpp
 )
 
 add_custom_command(TARGET Forward_Abstraction_SFML POST_BUILD

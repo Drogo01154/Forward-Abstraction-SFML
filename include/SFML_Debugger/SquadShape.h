@@ -1,49 +1,52 @@
 #include <SFML/Graphics.hpp>
 #include <glm/glm.hpp>
 #include <SFML_Debugger/SFMLUtility.h>
-
-enum class teams : uint8_t {
-	RED,
-	BLUE,
-	END
-};
+#include "Forward_Abstraction/SquadManager.h"
 
 class SquadShape {
-	SquadShape(teams _team, float _radius, glm::vec2 _location, float _FOVDegrees, uint32_t _segments) : FOVCone(sf::PrimitiveType::TriangleFan) {
-		if (_segments == 0 || _team >= teams::END) return;
+	SquadShape(TeamColours _team, float _attackRange, float _visualRadius, glm::vec2 _location)  {
 		sf::Vector2f location = utils::toSFML(_location);
-		float fov = glm::radians(_FOVDegrees);
-		float start = -fov * 0.5f;
-		const float sweep = fov / float(_segments);
+		float attackRange = glm::radians(_attackRange);
+		float visualRange = glm::radians(_visualRadius);
 
-		FOVCone.append({ location , wedgeColour });
+		RangeCircle.setRadius(attackRange);
+		VisualCircle.setRadius(visualRange);
 
-		for (int i = 0; i < _segments; ++i) {
-			const float angle = start + sweep * float(i);
-			FOVCone.append({ location - sf::Vector2f(std::cos(angle) * _radius, std::sin(angle) * _radius), wedgeColour });
-		}
-		sphere.setRadius(_radius);
-		sphere.setOrigin({ _radius, _radius });
-		sphere.setPosition(location);
-		sphere.setFillColor(teamColours[static_cast<int>(_team)]);
+		VisualCircle.setFillColor(SquadManager::getColour(_team));
+		RangeCircle.setFillColor(RangeColour);
+
+		RangeCircle.setOrigin(sf::Vector2f(attackRange, attackRange));
+		VisualCircle.setOrigin(sf::Vector2f(visualRange, visualRange));
+
+		RangeCircle.setPosition(location);
+		VisualCircle.setPosition(location);
+	}
+
+	void setDead(bool _dead) { dead = _dead; }
+	void setRenderAttackRadius(bool _renderAR) { renderAttackRadius = _renderAR; }
+
+	void setLocation(const glm::vec2& _location) {
+		sf::Vector2f location = utils::toSFML(_location);
+		RangeCircle.setPosition(location);
+		VisualCircle.setPosition(location);
 	}
 
 
 	void render(sf::RenderWindow& window, const sf::Transform& _transform) {
+		if (dead) return;
 		sf::RenderStates state(_transform);
-		window.draw(sphere, state);
-		window.draw(FOVCone, state);
+		window.draw(VisualCircle, state);
+		if (!renderAttackRadius) return;
+		window.draw(RangeCircle, state);
 	}
 
 protected:
 
-	sf::VertexArray FOVCone;
-	sf::CircleShape sphere;
+	sf::CircleShape VisualCircle;
+	sf::CircleShape RangeCircle;
 
-	static constexpr sf::Color teamColours[] = {
-		{ 255, 0, 0 },
-		{ 0, 0, 255 }
-	};
+	bool dead = false;
+	bool renderAttackRadius = false;
 
-	static constexpr sf::Color wedgeColour = { 20, 20, 20, 55 };
+	static constexpr sf::Color RangeColour = { 20, 20, 20, 55 };
 };

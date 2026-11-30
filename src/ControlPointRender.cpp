@@ -8,10 +8,9 @@ ControlPointRender::ControlPointRender(ControlPointManager* _controlPointManager
 
 void ControlPointRender::syncControlPoints() {
 	controlPoints.clear();
-	m_controlPointManager->ControlPointsForEach([this](ControlPointData* _pointData) {
-		
+	m_controlPointManager->ControlPointsForEach([this](ControlPointData* _pointData) {	
 		controlPoints.push_back(setupCommandPoint(_pointData->location));
-		});
+	});
 }
 void ControlPointRender::addControlPoint(int32_t _id) {
 	if (std::shared_ptr<ControlPointData> pointData = m_controlPointManager->getControlPoint(_id).lock()) {
