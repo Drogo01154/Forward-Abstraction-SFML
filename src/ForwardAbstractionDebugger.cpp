@@ -15,6 +15,8 @@ void ForwardAbstractionDebugger::onInit() {
 	m_renderGrid->initGrid();
 	m_pointManager = std::make_unique<ControlPointManager>(m_navigationGrid.get());
 	m_pointRender = std::make_unique<ControlPointRender>(m_pointManager.get());
+	m_squadManager = std::make_unique<SquadManager>(m_navigationGrid.get(), m_pointManager.get());
+	m_squadRender = std::make_unique<SquadRenderer>(m_squadManager.get());
 
 	m_mouse = std::make_unique<Mouse>(&m_textureManager, &m_input, m_window.get());
 	m_cameras.addCamera();
@@ -81,6 +83,7 @@ void ForwardAbstractionDebugger::onRender(const sf::Transform& _viewMatrix) {
 	
 	m_renderGrid->render(*m_window, _viewMatrix);
 	m_pointRender->render(*m_window, _viewMatrix);
+	m_squadRender->render(*m_window, _viewMatrix);
 
 	m_mouse->render(*m_window);
 }

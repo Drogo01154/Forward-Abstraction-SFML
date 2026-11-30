@@ -13,7 +13,6 @@ public:
 
 	void deleteSquad(uint32_t _ID);
 
-
 protected:
 	SquadManager* m_squadManager = nullptr;
 

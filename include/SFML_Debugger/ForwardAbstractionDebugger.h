@@ -5,6 +5,7 @@
 #include "Mouse.h"
 #include "Core/SerialisationManager.h"
 #include "Forward_Abstraction/SquadManager.h"
+#include "SFML_Debugger/SquadRenderer.h"
 #include "ControlPointRender.h"
 #include "SquadShape.h"
 enum class ImGuiModes {
@@ -26,6 +27,8 @@ protected:
     std::unique_ptr<WorldGridRender> m_renderGrid;
     std::unique_ptr<ControlPointManager> m_pointManager;
     std::unique_ptr<ControlPointRender> m_pointRender;
+	std::unique_ptr<SquadManager> m_squadManager;
+    std::unique_ptr<SquadRenderer> m_squadRender;
 
     std::unique_ptr<Mouse> m_mouse;
     SerialisationManager m_jsonManager;

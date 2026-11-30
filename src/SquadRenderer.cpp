@@ -6,7 +6,9 @@ SquadRenderer::SquadRenderer(SquadManager* _squadManager) : m_squadManager(_squa
 }
 
 void SquadRenderer::render(sf::RenderWindow& window, const sf::Transform& _viewMatrix) {
-
+	for (auto& shape : squadShapes) {
+		if (shape) shape->render(window, _viewMatrix);
+	}
 }
 
 void SquadRenderer::syncSquads(bool _updateSizes) {
@@ -15,15 +17,29 @@ void SquadRenderer::syncSquads(bool _updateSizes) {
 	m_squadManager->forEachSquadState([&](TeamState* _state) {
 		auto& squadStates = _state->squadStates;
 
-		for (auto& state : squadStates) {
-			if (_updateSizes) {
-				
+		if (_updateSizes) {
+			for (auto& state : squadStates) {
+				const SquadData* squadData = state->squadData;
+				std::shared_ptr<SquadShape> shape = std::make_shared<SquadShape>(
+					squadData->team->colour, 
+					squadData->attackRadius, 
+					squadData->engagementRadius, 
+					squadData->sizeDecreaseWithHealth);
+				shape->setDead(state->dead);
+				shape->setLocation(state->currentLocation);
+				shape->setVisualSize(state.get());
+				squadShapes.emplace_back(shape);
+			}
+		} else {
+			auto shapeIt = squadShapes.begin();
+			for (auto& state : squadStates) {
+				SquadShape* shape = shapeIt->get();
+				shape->setDead(state->dead);
+				shape->setLocation(state->currentLocation);
+				shape->setVisualSize(state.get());
 			}
 		}
-		if (_updateSizes) {
-			std::shared_ptr<SquadShape> shape = std::make_shared(SquadShape(_state.))
-		}
-		});
+	});	
 }
 
 void SquadRenderer::deleteSquad(uint32_t _ID) {

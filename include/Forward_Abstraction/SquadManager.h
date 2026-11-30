@@ -1,3 +1,5 @@
+#pragma once
+
 #include <vector>
 #include <SFML/Graphics.hpp>
 #include <unordered_map>
@@ -28,9 +30,10 @@ struct SquadData {
     float engagementRadius;
     float maxHP;
     float damagePerFrame;
+	bool sizeDecreaseWithHealth = true;
     glm::vec2 location = { 0.f, 0.f };
     TeamData* team = nullptr;
-    NLOHMANN_DEFINE_TYPE_INTRUSIVE(SquadData, attackRadius, engagementRadius, maxHP, damagePerFrame);
+    NLOHMANN_DEFINE_TYPE_INTRUSIVE(SquadData, attackRadius, engagementRadius, maxHP, damagePerFrame, sizeDecreaseWithHealth);
 };
 
 enum squadActions : uint8_t {
@@ -46,7 +49,7 @@ struct TeamData {
 
 //Saves a state of a squad for the current genome
 struct SquadState {
-	SquadState(const glm::vec2& _currentLocation = {0.f, 0.f}, const SquadData* squadData = nullptr, float _currentHP = 0.f, int8_t _targetTeam = -1, int32_t _targetSquad = -1) 
+	SquadState(const glm::vec2& _currentLocation = {0.f, 0.f}, const SquadData* squadData = nullptr, float _currentHP = 0.f, float maxSizeRadius = 10.f, int8_t _targetTeam = -1, int32_t _targetSquad = -1) 
         
     : currentHP(_currentHP), targetTeam(_targetTeam), targetSquad(_targetSquad), squadData(squadData), currentLocation(_currentLocation)        {
         chosenAction = squadActions::UNASSIGNED;
@@ -56,6 +59,7 @@ struct SquadState {
         targetTeam = -1;
     }
     float currentHP = 0.f;
+    float MaxSizeRadius = 0.f;
     int8_t   targetTeam = -1;   // IDs/indices, not pointers
     int32_t   targetSquad = -1;
     const SquadData* squadData;
@@ -63,7 +67,7 @@ struct SquadState {
     std::vector<bool> doableActions;
     glm::vec2 currentLocation;
     bool dead;
-    NLOHMANN_DEFINE_TYPE_INTRUSIVE(SquadState, currentHP, targetTeam, targetSquad, chosenAction, doableActions, currentLocation, dead);
+    NLOHMANN_DEFINE_TYPE_INTRUSIVE(SquadState, currentHP, targetTeam, targetSquad, MaxSizeRadius, chosenAction, doableActions, currentLocation, dead);
 };
 
 //Tracks state of current teams, which squads still alive
