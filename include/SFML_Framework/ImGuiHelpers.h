@@ -86,4 +86,65 @@ namespace ImGuiHelp {
 		return ImGui::SliderScalarN(label, ImGuiDataType_U32, v, components, &v_min, &v_max, format, flags);
 	}
 	
+	class FilteredCombo {
+	public:
+		FilteredCombo(const std::string& _tag, const std::vector<std::string>& _strings) : tag(_tag) {
+			updateItems(_strings);
+		}
+
+		inline void updateItems(const std::vector<std::string>& _strings) {
+			strings.clear();
+			filtered.clear();
+			map.clear();
+			filtered.reserve(_strings.size());
+			strings.reserve(_strings.size());
+			map.reserve(_strings.size());
+			int index = 0;
+			for (auto& string : _strings) {
+				strings.push_back(string.c_str());
+				filtered.push_back(string.c_str());
+				map.push_back(index);
+				++index;
+			}
+			filteredValue = -1;
+		}
+
+		inline int getSelectedIndex() const {
+			return filteredValue >= 0 && filteredValue < map.size() ? map[filteredValue] : -1;
+		}
+
+		inline int ComboSelectIndex() {
+			ImGui::Combo(tag.c_str(), &filteredValue, filtered.data(), static_cast<int>(filtered.size()));
+			return getSelectedIndex();
+		}
+
+		inline const char* ComboSelect() {
+			const int idx = ComboSelectIndex();
+			return idx >= 0 ? strings[idx] : nullptr;
+		}
+
+		inline const char* SelectFunction() {
+			return ComboSelect();
+		}
+
+		inline bool  FilterIndex(int index) {
+			for (int i = 0; i < static_cast<int>(filtered.size()); ++i) {
+				if (map[i] != index) continue;
+
+				filtered.erase(filtered.begin() + i);
+				map.erase(map.begin() + i);
+
+				if (i < filteredValue)       --filteredValue;     
+				else if (i == filteredValue) filteredValue = -1;   
+				return true;
+			}
+			return false;
+		}
+	protected:
+		std::string tag;
+		std::vector<const char*> strings;
+		std::vector<const char*> filtered;
+		std::vector<int> map;                       // filtered index -> original index
+		int filteredValue = -1;
+	};
 }

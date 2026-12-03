@@ -38,6 +38,9 @@ protected:
 
     ImGuiModes ImGuiMode;
 
+    int selectedTeam = -1;
+    int selectedSquad = -1;
+
     void UpdateFields(bool _stopDebugging);
     void UpdateDebuggedField(bool _stopDebugging);
     void DebugFieldButton(const char* _tag, WorldGridData<Directions>* _field);

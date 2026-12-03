@@ -178,17 +178,18 @@ void ForwardAbstractionDebugger::onImGuiRender() {
 		case ImGuiModes::SQUADCONTROL: {
 			ImGui::Text("Edit Squads");
 
+			int teamIndex = -1;
 			int squadIndex = -1;
 			std::string tag;
-			if (auto charVec = m_squadManager->getTeamCharVec().lock()) {
+			if (auto charVec = m_squadManager->getTeamCharVec()) {
+				teamIndex = ImGuiHelp::ComboSelectIndex("Team Select", *charVec);
+			}
+			if (teamIndex < 0) break;
+			if (auto charVec = m_squadManager->getSquadCharVec(teamIndex)) {
 				squadIndex = ImGuiHelp::ComboSelectIndex("Squad Select", *charVec);
 				if (squadIndex < 0) break;
 				tag = std::string((*charVec)[squadIndex]);
 			}
-			if (auto squad = m_squadManager->getSquad(squadIndex).lock()) {
-				DebugFieldButton(tag.c_str(), &squad->FlowField);
-			}
-			*/
 		}
 	}
 

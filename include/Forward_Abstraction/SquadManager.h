@@ -114,6 +114,20 @@ public:
     void resetStates(bool _resize = false);
     void copyTeamStates(std::vector<std::shared_ptr<TeamState>>& _states);
 
+	SquadData* getSquadData(uint8_t _teamID, uint32_t _squadID) {
+		if (_teamID >= teamsData.size()) return nullptr;
+		std::shared_ptr<TeamData> team = teamsData[_teamID];
+		if (_squadID >= team->squads.size()) return nullptr;
+		return team->squads[_squadID].get();
+	}
+
+	SquadState* getSquadState(uint8_t _teamID, uint32_t _squadID) {
+		if (_teamID >= teamsStates.size()) return nullptr;
+		std::shared_ptr<TeamState> team = teamsStates[_teamID];
+		if (_squadID >= team->squadStates.size()) return nullptr;
+		return team->squadStates[_squadID].get();
+	}
+
 	std::vector<const char*>* getTeamCharVec() {
 		if (!charVec) {
 			charVec = std::make_shared<std::vector<const char*>>();
