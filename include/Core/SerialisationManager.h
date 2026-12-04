@@ -21,7 +21,6 @@ public:
 
                 // Close the file after reading
                 inFile.close();
-                
             }
             else if (_extension == ".json") {
                 std::ifstream inFile(_filePath);

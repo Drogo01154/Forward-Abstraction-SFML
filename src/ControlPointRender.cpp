@@ -8,7 +8,7 @@ ControlPointRender::ControlPointRender(ControlPointManager* _controlPointManager
 
 void ControlPointRender::syncControlPoints() {
 	controlPoints.clear();
-	m_controlPointManager->ControlPointsForEach([this](ControlPointData* _pointData) {	
+	m_controlPointManager->controlPointsForEach([this](ControlPointData* _pointData) {	
 		controlPoints.push_back(setupCommandPoint(_pointData->location));
 	});
 }

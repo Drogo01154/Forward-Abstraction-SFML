@@ -9,7 +9,6 @@ class CameraManager {
 public:
 	CameraManager() : viewMatrix(1.f) {}
 
-
 	const glm::mat3& getViewMatrix() { return viewMatrix; }
 
 	Camera2D* getSelectedCamera() {

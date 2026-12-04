@@ -16,7 +16,7 @@ class ControlPointManager {
 	public:
 		ControlPointManager(NavigationManager* _navigationManager);
 
-		const uint32_t* AddControlPoint(const glm::vec2& _worldPos);
+		const uint32_t* addControlPoint(const glm::vec2& _worldPos);
 
 		void deleteControlPoint(const uint32_t _id);
 
@@ -32,7 +32,7 @@ class ControlPointManager {
 
 		std::weak_ptr<std::vector<const char*>> getControlPointCharVec();
 
-		void ControlPointsForEach(const std::function<void(ControlPointData*)>& _function);
+		void controlPointsForEach(const std::function<void(ControlPointData*)>& _function);
 
 		const Directions* getDirectionToControlPoint(uint32_t _pointID, const glm::vec2& _worldPos);
 

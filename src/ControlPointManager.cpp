@@ -6,18 +6,18 @@ ControlPointManager::ControlPointManager(NavigationManager* _navigationManager) 
 }
 
 void ControlPointManager::updateControlPointFields() {
-	ControlPointsForEach([this](ControlPointData* _data) {
+	controlPointsForEach([this](ControlPointData* _data) {
 		m_navigationManager->generateField(_data->FlowField, _data->gridPos);
 	});
 }
 
-void ControlPointManager::ControlPointsForEach(const std::function<void(ControlPointData*)>& _function) {
+void ControlPointManager::controlPointsForEach(const std::function<void(ControlPointData*)>& _function) {
 	for (auto& it : controlPointData) {
 		_function(it.get());
 	}
 }
 
-const uint32_t* ControlPointManager::AddControlPoint(const glm::vec2& _worldPos) {
+const uint32_t* ControlPointManager::addControlPoint(const glm::vec2& _worldPos) {
 
 	if (!m_navigationManager->isLocationWithinGrid(_worldPos)) return nullptr;
 

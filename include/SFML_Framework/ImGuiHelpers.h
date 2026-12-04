@@ -13,7 +13,6 @@
 
 using json = nlohmann::json;
 
-
 namespace ImGuiHelp {
 	inline bool ImGuiVec3Slider(const char* label, glm::vec3& vec,
 		float v_min, float v_max,
